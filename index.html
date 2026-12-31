@@ -1,89 +1,1451 @@
-<!-- ... existing code ... -->
-          <!-- Columna Izquierda: Consigna + Esquema de Tablas -->
-          <div class="lg:col-span-5 space-y-5">
-            <!-- Mini-Lección Pedagógica (ELI10) -->
-            <div id="sql-lesson-card" class="cq-card p-5 space-y-3" style="border-color: var(--sql-accent);">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <h4 class="font-extrabold text-base" style="color: var(--sql-accent);">📚 Mini-Lección (Explicado Fácil)</h4>
-                <button type="button" id="sql-lesson-toggle" onclick="toggleLessonBody('sql')" class="cq-snippet !min-h-[36px] !py-1 !px-3 text-xs">
-                  Ocultar
-                </button>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeQuest — Aprende Python y SQL</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --base-font: 19px;
+      --bg-main: #0f172a;
+      --bg-card: #1e293b;
+      --bg-elevated: #0b1220;
+      --text-main: #f1f5f9;
+      --text-muted: #cbd5e1;
+      --border-subtle: #334155;
+      --py-accent: #f59e0b;
+      --py-accent-bg: rgba(245, 158, 11, 0.16);
+      --sql-accent: #38bdf8;
+      --sql-accent-bg: rgba(56, 189, 248, 0.16);
+      --ok-bg: rgba(34, 197, 94, 0.18);
+      --ok-border: #22c55e;
+      --ok-text: #bbf7d0;
+      --err-bg: rgba(239, 68, 68, 0.18);
+      --err-border: #ef4444;
+      --err-text: #fecaca;
+      --info-bg: rgba(56, 189, 248, 0.18);
+      --info-border: #38bdf8;
+      --info-text: #e0f2fe;
+    }
+
+    body.light-mode {
+      --bg-main: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-elevated: #eef2f7;
+      --text-main: #0f172a;
+      --text-muted: #334155;
+      --border-subtle: #94a3b8;
+      --py-accent: #b45309;
+      --py-accent-bg: #fef3c7;
+      --sql-accent: #0369a1;
+      --sql-accent-bg: #e0f2fe;
+      --ok-bg: #dcfce7;
+      --ok-border: #15803d;
+      --ok-text: #14532d;
+      --err-bg: #fee2e2;
+      --err-border: #b91c1c;
+      --err-text: #7f1d1d;
+      --info-bg: #e0f2fe;
+      --info-border: #0369a1;
+      --info-text: #0c4a6e;
+    }
+
+    html {
+      font-size: var(--base-font);
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .cq-card {
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-subtle);
+      border-radius: 1rem;
+    }
+
+    .cq-elevated {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .cq-muted {
+      color: var(--text-muted);
+    }
+
+    .cq-btn {
+      min-height: 48px;
+      padding: 0.65rem 1.1rem;
+      border-radius: 0.75rem;
+      font-weight: 700;
+      border: 2px solid var(--border-subtle);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .cq-btn:hover {
+      filter: brightness(1.1);
+    }
+
+    .cq-btn:active {
+      transform: scale(0.98);
+    }
+
+    .cq-btn-py {
+      background-color: var(--py-accent);
+      color: #0f172a;
+      border-color: var(--py-accent);
+    }
+
+    body.light-mode .cq-btn-py {
+      color: #ffffff;
+    }
+
+    .cq-btn-sql {
+      background-color: var(--sql-accent);
+      color: #0f172a;
+      border-color: var(--sql-accent);
+    }
+
+    body.light-mode .cq-btn-sql {
+      color: #ffffff;
+    }
+
+    .cq-snippet {
+      min-height: 44px;
+      padding: 0.4rem 0.8rem;
+      border-radius: 0.65rem;
+      border: 2px solid var(--border-subtle);
+      background-color: var(--bg-elevated);
+      color: var(--text-main);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cq-snippet:hover {
+      border-color: var(--sql-accent);
+    }
+
+    .cq-input, .cq-editor {
+      width: 100%;
+      background-color: var(--bg-elevated);
+      color: var(--text-main);
+      border: 2px solid var(--border-subtle);
+      border-radius: 0.75rem;
+      padding: 0.85rem;
+      font-size: 1rem;
+    }
+
+    .cq-editor {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      line-height: 1.5;
+      resize: vertical;
+      min-height: 170px;
+    }
+
+    .cq-input:focus, .cq-editor:focus {
+      outline: none;
+      border-color: var(--sql-accent);
+    }
+
+    .cq-badge-py {
+      background-color: var(--py-accent-bg);
+      color: var(--py-accent);
+      border: 1px solid var(--py-accent);
+    }
+
+    .cq-badge-sql {
+      background-color: var(--sql-accent-bg);
+      color: var(--sql-accent);
+      border: 1px solid var(--sql-accent);
+    }
+
+    .fb-success {
+      background-color: var(--ok-bg);
+      border: 2px solid var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .fb-error {
+      background-color: var(--err-bg);
+      border: 2px solid var(--err-border);
+      color: var(--err-text);
+    }
+
+    .fb-info {
+      background-color: var(--info-bg);
+      border: 2px solid var(--info-border);
+      color: var(--info-text);
+    }
+
+    .grid-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 0.6rem;
+      border: 2px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      user-select: none;
+    }
+
+    .cell-floor { background-color: var(--bg-elevated); }
+    .cell-wall { background-color: #475569; }
+    .cell-lava { background-color: #7f1d1d; border-color: #ef4444; }
+    .cell-portal { background-color: #312e81; border-color: #818cf8; }
+
+    table.sql-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    table.sql-table th, table.sql-table td {
+      border: 1px solid var(--border-subtle);
+      padding: 0.55rem 0.7rem;
+      text-align: left;
+    }
+
+    table.sql-table th {
+      background-color: var(--bg-elevated);
+      font-weight: 800;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body>
+  <!-- BARRA SUPERIOR FIJA DE ACCESIBILIDAD Y SESIÓN -->
+  <header class="sticky top-0 z-40 border-b-2 px-3 py-2.5" style="background-color: var(--bg-main); border-color: var(--border-subtle);">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="goHome()" class="cq-btn !px-3.5">
+          <span style="color: var(--py-accent);">&lt;/&gt;</span>
+          <span>CodeQuest</span>
+        </button>
+
+        <div id="user-controls" class="hidden flex flex-wrap items-center gap-2">
+          <span id="active-user-badge" class="cq-btn !cursor-default !px-3"></span>
+          <button type="button" onclick="exportProgress()" class="cq-btn !px-3">💾 Exportar</button>
+          <button type="button" onclick="triggerImport()" class="cq-btn !px-3">📂 Importar</button>
+          <input type="file" id="import-file-input" accept=".json" class="hidden" onchange="importProgress(event)" />
+          <button type="button" onclick="logout()" class="cq-btn !px-3">🚪 Salir</button>
+        </div>
+      </div>
+
+      <!-- Controles de accesibilidad visual -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center">
+          <button type="button" onclick="changeFontSize(-1)" class="cq-btn !rounded-r-none !px-3" title="Achicar letra">A-</button>
+          <button type="button" onclick="resetFontSize()" class="cq-btn !rounded-none !border-x-0 !px-3" title="Tamaño normal">A</button>
+          <button type="button" onclick="changeFontSize(1)" class="cq-btn !rounded-l-none !px-3" title="Agrandar letra">A+</button>
+        </div>
+        <button type="button" id="theme-toggle-btn" onclick="toggleTheme()" class="cq-btn !px-3">☀️ Modo Claro</button>
+        <button type="button" id="anim-toggle-btn" onclick="toggleFastMode()" class="cq-btn !px-3">🐢 Animación: Normal</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto p-4 sm:p-6 space-y-6">
+    <!-- ===================================================================== -->
+    <!-- PANTALLA 1: LOGIN / CREAR CUENTA                                      -->
+    <!-- ===================================================================== -->
+    <section id="view-login" class="max-w-xl mx-auto mt-6 space-y-5">
+      <div class="cq-card p-6 sm:p-8 space-y-5">
+        <div class="text-center space-y-2">
+          <h1 class="text-3xl font-extrabold">Bienvenido a CodeQuest</h1>
+          <p class="cq-muted">Aprendé <strong>Python</strong> y <strong>SQL</strong> desde cero practicando paso a paso.</p>
+        </div>
+
+        <!-- Pestañas Iniciar Sesión / Crear Cuenta -->
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="tab-login-btn" onclick="switchAuthTab('login')" class="cq-btn cq-btn-sql">🔑 Iniciar Sesión</button>
+          <button type="button" id="tab-register-btn" onclick="switchAuthTab('register')" class="cq-btn">✨ Crear Cuenta</button>
+        </div>
+
+        <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+          <div class="space-y-1.5">
+            <label for="auth-username" class="block font-bold">Nombre de usuario</label>
+            <input id="auth-username" type="text" autocomplete="username" placeholder="Ej: Matias" class="cq-input" required />
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="auth-password" class="block font-bold">Contraseña</label>
+            <div class="flex gap-2">
+              <input id="auth-password" type="password" autocomplete="current-password" placeholder="Escribí tu contraseña" class="cq-input" required />
+              <button type="button" id="toggle-pass-btn" onclick="togglePasswordVisibility('auth-password', 'toggle-pass-btn')" class="cq-btn shrink-0">👁️ Ver</button>
+            </div>
+          </div>
+
+          <div id="confirm-pass-wrap" class="hidden space-y-1.5">
+            <label for="auth-password-confirm" class="block font-bold">Repetí tu contraseña</label>
+            <input id="auth-password-confirm" type="password" autocomplete="new-password" placeholder="Volvé a escribirla" class="cq-input" />
+          </div>
+
+          <div id="auth-feedback" class="hidden p-3.5 rounded-xl font-bold text-sm"></div>
+
+          <button type="submit" id="auth-submit-btn" class="cq-btn cq-btn-py w-full text-lg">Entrar a jugar →</button>
+        </form>
+
+        <div id="saved-profiles-box" class="hidden pt-4 border-t-2 space-y-2.5" style="border-color: var(--border-subtle);">
+          <p class="text-sm font-bold cq-muted">Perfiles guardados en este dispositivo (tocá para completar tu usuario):</p>
+          <div id="saved-profiles-list" class="flex flex-wrap gap-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PANTALLA 2: MENÚ PRINCIPAL (SELECTOR DE CAMPAÑAS)                     -->
+    <!-- ===================================================================== -->
+    <section id="view-hub" class="hidden space-y-6">
+      <div class="cq-card p-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 class="text-3xl font-extrabold">Elegí tu campaña</h2>
+          <p class="cq-muted">Tu progreso y tu código se guardan automáticamente en cada nivel.</p>
+        </div>
+        <div id="hub-total-progress" class="px-4 py-2 rounded-xl font-extrabold cq-elevated"></div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <!-- Campaña Python -->
+        <div class="cq-card p-6 flex flex-col justify-between space-y-5" style="border-color: var(--py-accent);">
+          <div class="space-y-3">
+            <span class="inline-block px-3 py-1 rounded-lg text-sm font-bold cq-badge-py">⚔️ Fantasía RPG • Python 3 Real</span>
+            <h3 class="text-2xl font-extrabold">Reino de Python</h3>
+            <p class="cq-muted">Guiá a tu héroe por calabozos usando lógica paso a paso: secuencias, bucles <code>for</code>, variables, decisiones <code>if</code>, <code>while</code> y funciones <code>def</code>.</p>
+            <div class="space-y-1.5 pt-2">
+              <div class="flex justify-between text-sm font-bold">
+                <span>Progreso</span>
+                <span id="hub-py-count">0 / 8 niveles</span>
               </div>
-              <div id="sql-lesson-body" class="space-y-3">
-                <p id="sql-lesson-text" class="text-base leading-relaxed"></p>
-                <div class="rounded-xl p-3 cq-elevated space-y-1">
-                  <p class="text-xs font-bold cq-muted">🧩 Ejemplo de referencia (otro tema, sin spoilers):</p>
-                  <pre id="sql-lesson-example" class="font-mono text-sm overflow-x-auto whitespace-pre-wrap"></pre>
-                </div>
+              <div class="w-full h-3.5 rounded-full overflow-hidden cq-elevated">
+                <div id="hub-py-bar" class="h-full" style="width: 0%; background-color: var(--py-accent);"></div>
               </div>
+            </div>
+          </div>
+          <button type="button" onclick="openCampaign('python')" class="cq-btn cq-btn-py w-full text-lg">Entrar al Reino de Python →</button>
+        </div>
+
+        <!-- Campaña SQL -->
+        <div class="cq-card p-6 flex flex-col justify-between space-y-5" style="border-color: var(--sql-accent);">
+          <div class="space-y-3">
+            <span class="inline-block px-3 py-1 rounded-lg text-sm font-bold cq-badge-sql">🕵️ Cyberpunk Detective • SQLite Real</span>
+            <h3 class="text-2xl font-extrabold">Sector SQL — División Ciberdelitos</h3>
+            <p class="cq-muted">Resolvé 4 Expedientes policiales escribiendo consultas reales desde cero: <code>SELECT</code>, <code>WHERE</code>, <code>LIKE</code>, <code>GROUP BY</code>, <code>HAVING</code>, <code>JOIN</code> y subconsultas.</p>
+            <div class="space-y-1.5 pt-2">
+              <div class="flex justify-between text-sm font-bold">
+                <span>Progreso</span>
+                <span id="hub-sql-count">0 / 16 pistas</span>
+              </div>
+              <div class="w-full h-3.5 rounded-full overflow-hidden cq-elevated">
+                <div id="hub-sql-bar" class="h-full" style="width: 0%; background-color: var(--sql-accent);"></div>
+              </div>
+            </div>
+          </div>
+          <button type="button" onclick="openCampaign('sql')" class="cq-btn cq-btn-sql w-full text-lg">Entrar al Sector SQL →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PANTALLA 3: CAMPAÑA PYTHON (REINO DE PYTHON)                          -->
+    <!-- ===================================================================== -->
+    <section id="view-python" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="goHome()" class="cq-btn">← Campañas</button>
+          <h2 class="text-2xl font-extrabold" style="color: var(--py-accent);">⚔️ Reino de Python</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="py-engine-status" class="px-3 py-1.5 rounded-lg text-sm font-bold cq-elevated">⏳ Motor Python listo al ejecutar</span>
+          <button type="button" onclick="openCheatSheet('python')" class="cq-btn">📖 Guía Rápida</button>
+        </div>
+      </div>
+
+      <!-- Selector de Misiones Python -->
+      <div id="py-quest-selector" class="grid sm:grid-cols-2 gap-3"></div>
+
+      <!-- Pestañas de Niveles de la Misión -->
+      <div id="py-level-tabs" class="flex flex-wrap gap-2"></div>
+
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <!-- Columna Izquierda: Mini-Lección + Consigna + Tablero -->
+        <div class="lg:col-span-6 space-y-5">
+          <!-- Mini-Lección Pedagógica (ELI10) -->
+          <div id="py-lesson-card" class="cq-card p-5 space-y-3" style="border-color: var(--py-accent);">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-extrabold text-base" style="color: var(--py-accent);">📚 Mini-Lección (Explicado Fácil)</h4>
+              <button type="button" id="py-lesson-toggle" onclick="toggleLessonBody('py')" class="cq-snippet !min-h-[36px] !py-1 !px-3 text-xs">Ocultar</button>
+            </div>
+            <div id="py-lesson-body" class="space-y-3">
+              <p id="py-lesson-text" class="text-base leading-relaxed"></p>
+              <div class="rounded-xl p-3 cq-elevated space-y-1">
+                <p class="text-xs font-bold cq-muted">🧩 Ejemplo de referencia (sin spoilers):</p>
+                <pre id="py-lesson-example" class="font-mono text-sm overflow-x-auto whitespace-pre-wrap"></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="cq-card p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="py-concept-badge" class="px-3 py-1 rounded-lg text-sm font-bold cq-badge-py"></span>
+              <span id="py-done-badge" class="hidden px-3 py-1 rounded-lg text-sm font-bold fb-success">✓ Completado</span>
+            </div>
+            <h3 id="py-level-title" class="text-2xl font-extrabold"></h3>
+            <p id="py-level-desc" class="text-base leading-relaxed"></p>
+          </div>
+
+          <div class="cq-card p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-sm font-bold">
+              <span>🗺️ Tablero del Calabozo</span>
+              <span id="py-stats" class="cq-muted">💎 Gemas: 0/0 • Pasos: 0</span>
+            </div>
+            <div id="py-grid" class="grid gap-1.5 max-w-md mx-auto"></div>
+            <div class="flex flex-wrap justify-center gap-3 text-xs cq-muted font-bold">
+              <span>🧙 Héroe</span>
+              <span>💎 Gema</span>
+              <span>🌀 Portal</span>
+              <span>🧱 Muro</span>
+              <span>🔥 Lava</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Editor + Snippets + Pistas + Feedback -->
+        <div class="lg:col-span-6 space-y-5">
+          <div class="cq-card p-5 space-y-4">
+            <div class="space-y-2">
+              <p class="text-sm font-bold cq-muted">Comandos rápidos (tocá para insertar):</p>
+              <div id="py-snippets" class="flex flex-wrap gap-2"></div>
             </div>
 
-            <div class="cq-card p-5 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <span id="sql-concept-badge" class="px-3 py-1 rounded-lg text-sm font-bold cq-badge-sql"></span>
-                <span id="sql-done-badge" class="hidden px-3 py-1 rounded-lg text-sm font-bold fb-success">✓ Pista Resuelta</span>
-              </div>
-              <h3 id="sql-level-title" class="text-2xl font-extrabold"></h3>
-              <p id="sql-level-desc" class="text-base leading-relaxed"></p>
-              <div class="pt-2 border-t-2 space-y-2" style="border-color: var(--border-subtle);">
-                <p class="text-sm font-extrabold" style="color: var(--sql-accent);">🎯 Tu consulta tiene que lograr esto:</p>
-                <ul id="sql-steps-list" class="space-y-1.5 text-sm leading-relaxed list-disc pl-5"></ul>
+            <div class="space-y-1.5">
+              <label for="py-code-editor" class="block font-bold">Tu código Python:</label>
+              <textarea id="py-code-editor" class="cq-editor" spellcheck="false" placeholder="Escribí tus instrucciones de Python acá..."></textarea>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5">
+              <button type="button" id="py-run-btn" onclick="runPythonCode()" class="cq-btn cq-btn-py flex-1">▶ Ejecutar Código</button>
+              <button type="button" onclick="resetPythonBoard()" class="cq-btn">↺ Reiniciar</button>
+              <button type="button" id="py-next-btn" onclick="nextPythonLevel()" class="hidden cq-btn cq-btn-sql">Siguiente Nivel →</button>
+            </div>
+
+            <div id="py-feedback" class="hidden p-4 rounded-xl font-bold"></div>
+          </div>
+
+          <!-- Pistas Progresivas -->
+          <div class="cq-card p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button type="button" id="py-hint-btn" onclick="revealNextHint('py')" class="cq-btn">💡 Pedir Pista (0/3)</button>
+              <button type="button" onclick="revealSolution('py')" class="cq-btn text-sm">🔑 Ver Solución</button>
+            </div>
+            <div id="py-hints-container" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PANTALLA 4: CAMPAÑA SQL (SECTOR SQL — CIBERDELITOS)                   -->
+    <!-- ===================================================================== -->
+    <section id="view-sql" class="hidden space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="goHome()" class="cq-btn">← Campañas</button>
+          <h2 class="text-2xl font-extrabold" style="color: var(--sql-accent);">🕵️ Sector SQL — División Ciberdelitos</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="sql-engine-status" class="px-3 py-1.5 rounded-lg text-sm font-bold cq-elevated">⏳ Base SQLite lista</span>
+          <button type="button" onclick="openCheatSheet('sql')" class="cq-btn">📖 Guía Rápida</button>
+        </div>
+      </div>
+
+      <!-- Selector de Expedientes (Quests) -->
+      <div id="sql-quest-selector" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+      <!-- Pestañas de Pistas del Expediente -->
+      <div id="sql-level-tabs" class="flex flex-wrap gap-2"></div>
+
+      <div class="grid lg:grid-cols-12 gap-6 items-start">
+        <!-- Columna Izquierda: Mini-Lección + Consigna + Esquema -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Mini-Lección Pedagógica (ELI10) -->
+          <div id="sql-lesson-card" class="cq-card p-5 space-y-3" style="border-color: var(--sql-accent);">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-extrabold text-base" style="color: var(--sql-accent);">📚 Mini-Lección (Explicado Fácil)</h4>
+              <button type="button" id="sql-lesson-toggle" onclick="toggleLessonBody('sql')" class="cq-snippet !min-h-[36px] !py-1 !px-3 text-xs">Ocultar</button>
+            </div>
+            <div id="sql-lesson-body" class="space-y-3">
+              <p id="sql-lesson-text" class="text-base leading-relaxed"></p>
+              <div class="rounded-xl p-3 cq-elevated space-y-1">
+                <p class="text-xs font-bold cq-muted">🧩 Ejemplo de referencia (otro tema, sin spoilers):</p>
+                <pre id="sql-lesson-example" class="font-mono text-sm overflow-x-auto whitespace-pre-wrap"></pre>
               </div>
             </div>
-<!-- ... existing code ... -->
+          </div>
+
+          <!-- Consigna de la Pista -->
+          <div class="cq-card p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="sql-concept-badge" class="px-3 py-1 rounded-lg text-sm font-bold cq-badge-sql"></span>
+              <span id="sql-done-badge" class="hidden px-3 py-1 rounded-lg text-sm font-bold fb-success">✓ Pista Resuelta</span>
+            </div>
+            <h3 id="sql-level-title" class="text-2xl font-extrabold"></h3>
+            <p id="sql-level-desc" class="text-base leading-relaxed"></p>
+            <div class="pt-2 border-t-2 space-y-2" style="border-color: var(--border-subtle);">
+              <p class="text-sm font-extrabold" style="color: var(--sql-accent);">🎯 Tu consulta tiene que lograr esto:</p>
+              <ul id="sql-steps-list" class="space-y-1.5 text-sm leading-relaxed list-disc pl-5"></ul>
+            </div>
+          </div>
+
+          <!-- Esquema de Tablas -->
+          <div class="cq-card p-5 space-y-3">
+            <h4 class="font-extrabold text-lg" style="color: var(--sql-accent);">🗄️ Esquema de Tablas</h4>
+            <div id="sql-schema-box" class="space-y-3"></div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Terminal SQL + Resultados + Pistas -->
+        <div class="lg:col-span-7 space-y-5">
+          <div class="cq-card p-5 space-y-4">
+            <div class="space-y-2">
+              <p class="text-sm font-bold cq-muted">Palabras clave SQL (tocá para insertar):</p>
+              <div id="sql-snippets" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="sql-code-editor" class="block font-bold">Tu consulta SQL:</label>
+              <textarea id="sql-code-editor" class="cq-editor" spellcheck="false" placeholder="Escribí tu consulta SQL completa desde cero..."></textarea>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5">
+              <button type="button" id="sql-run-btn" onclick="runSqlQuery()" class="cq-btn cq-btn-sql flex-1">▶ Ejecutar Consulta</button>
+              <button type="button" onclick="clearSqlEditor()" class="cq-btn">🧹 Limpiar</button>
+              <button type="button" id="sql-next-btn" onclick="nextSqlLevel()" class="hidden cq-btn cq-btn-py">Siguiente Pista →</button>
+            </div>
+
+            <div id="sql-feedback" class="hidden p-4 rounded-xl font-bold"></div>
+          </div>
+
+          <!-- Consola de Resultados -->
+          <div class="cq-card p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="font-extrabold">📊 Resultado de tu consulta</h4>
+              <span id="sql-row-count" class="text-sm font-bold cq-muted"></span>
+            </div>
+            <div id="sql-results-box" class="overflow-x-auto cq-elevated rounded-xl p-3 text-sm cq-muted">
+              Ejecutá una consulta para ver los resultados acá.
+            </div>
+          </div>
+
+          <!-- Pistas Progresivas -->
+          <div class="cq-card p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <button type="button" id="sql-hint-btn" onclick="revealNextHint('sql')" class="cq-btn">💡 Pedir Pista (0/3)</button>
+              <button type="button" onclick="revealSolution('sql')" class="cq-btn text-sm">🔑 Ver Solución</button>
+            </div>
+            <div id="sql-hints-container" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL DE GUÍA RÁPIDA (SIN SPOILERS) -->
+  <div id="cheatsheet-modal" class="hidden modal-backdrop" onclick="if(event.target === this) closeCheatSheet()">
+    <div class="cq-card max-w-2xl w-full max-h-[85vh] overflow-y-auto p-6 space-y-4">
+      <div class="flex items-center justify-between gap-2 border-b-2 pb-3" style="border-color: var(--border-subtle);">
+        <h3 id="cheatsheet-title" class="text-2xl font-extrabold">📖 Guía Rápida</h3>
+        <button type="button" onclick="closeCheatSheet()" class="cq-btn !min-h-[40px] !px-3">✕ Cerrar</button>
+      </div>
+      <div id="cheatsheet-body" class="space-y-4 text-sm leading-relaxed"></div>
+    </div>
+  </div>
+
+  <script>
     // =========================================================================
-    // 2. CAMPAÑA 1: REINO DE PYTHON (2 MISIONES / 8 NIVELES)
+    // 1. ESTADO GLOBAL, ACCESIBILIDAD Y PERFILES CON CONTRASEÑA
     // =========================================================================
-    const PYTHON_LESSONS = {
-      1: {
-        lesson: 'Programar es darle instrucciones paso a paso a alguien que hace exactamente lo que le decís, en orden de arriba hacia abajo. Cada línea es una orden.',
-        example: '# Ejemplo: dar dos pasos hacia arriba\narriba()\narriba()',
-        takeaway: 'Aprendiste a encadenar instrucciones en secuencia.'
-      },
-      2: {
-        lesson: 'Tu personaje puede hacer acciones en el lugar donde está parado. Primero te movés hasta el objeto y después ejecutás la acción para interactuar con él.',
-        example: '# Ejemplo: moverse y luego actuar\nderecha()\nrecoger()',
-        takeaway: 'Combinaste movimiento con acciones en el momento justo.'
-      },
-      3: {
-        lesson: 'Cuando tenés que repetir lo mismo varias veces, en vez de escribir la línea 5 veces, usás un bucle "for". Es como decir: "hacé esto N veces". Todo lo que va adentro lleva 4 espacios a la izquierda.',
-        example: '# Ejemplo: repetir 3 veces\nfor i in range(3):\n    arriba()',
-        takeaway: 'Usaste tu primer bucle for para evitar código repetido.'
-      },
-      4: {
-        lesson: 'Un bucle "for" puede repetir varios pasos juntos (un patrón). Todo lo que tenga 4 espacios de sangría se repite en cada vuelta.',
-        example: '# Ejemplo: subir en escalera 2 veces\nfor i in range(2):\n    arriba()\n    derecha()',
-        takeaway: 'Automatizaste un patrón de varios pasos dentro de un bucle.'
-      },
-      5: {
-        lesson: 'Una variable es como una cajita con etiqueta donde guardás un número o dato para reutilizarlo después. Si cambiás el número de la cajita, cambia en todo el programa.',
-        example: '# Ejemplo: guardar cantidad en una variable\npasos = 4\nfor i in range(pasos):\n    derecha()',
-        takeaway: 'Guardaste y reutilizaste valores usando variables.'
-      },
-      6: {
-        lesson: 'Un condicional "if" (si...) le permite al personaje decidir por sí mismo. Es como decir: "si ves una moneda en el piso, juntala; si no, seguí caminando".',
-        example: '# Ejemplo: revisar antes de actuar\nif hay_gema():\n    recoger()',
-        takeaway: 'Le diste capacidad de decisión a tu código con if.'
-      },
-      7: {
-        lesson: 'El bucle "while" (mientras...) repite algo sin saber de antemano cuántas veces hace falta: sigue andando mientras una condición sea verdadera, y frena sola cuando cambia.',
-        example: '# Ejemplo: caminar mientras el camino esté libre\nwhile not hay_muro("derecha"):\n    derecha()',
-        takeaway: 'Dominaste el bucle while con sensores para frenar a tiempo.'
-      },
-      8: {
-        lesson: 'Una función ("def") es como inventar tu propio comando nuevo. Agrupás varios pasos bajo un nombre corto y después solo escribís ese nombre cada vez que lo necesitás.',
-        example: '# Ejemplo: crear tu propio comando\ndef doble_salto():\n    arriba()\n    arriba()\n\ndoble_salto()',
-        takeaway: 'Creaste y reutilizaste tu propia función con def.'
+    const STORAGE_KEY = 'codequest_v3_data';
+    const PREFS_KEY = 'codequest_v3_prefs';
+
+    const state = {
+      authMode: 'login',
+      activeUser: null,
+      profiles: {},
+      pyodide: null,
+      sqlDb: null,
+      pyQuestIndex: 0,
+      pyLevelIndex: 0,
+      pyHintsRevealed: 0,
+      pyRunning: false,
+      sqlQuestIndex: 0,
+      sqlLevelIndex: 0,
+      sqlHintsRevealed: 0,
+      prefs: {
+        fontSize: 19,
+        lightMode: false,
+        fastMode: false
       }
     };
 
+    function loadPrefs() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+        state.prefs = { ...state.prefs, ...saved };
+      } catch (_) {}
+      applyPrefs();
+    }
+
+    function savePrefs() {
+      localStorage.setItem(PREFS_KEY, JSON.stringify(state.prefs));
+    }
+
+    function applyPrefs() {
+      document.documentElement.style.setProperty('--base-font', state.prefs.fontSize + 'px');
+      document.body.classList.toggle('light-mode', !!state.prefs.lightMode);
+      document.getElementById('theme-toggle-btn').textContent = state.prefs.lightMode ? '🌙 Modo Oscuro' : '☀️ Modo Claro';
+      document.getElementById('anim-toggle-btn').textContent = state.prefs.fastMode ? '⚡ Animación: Rápida' : '🐢 Animación: Normal';
+    }
+
+    function changeFontSize(delta) {
+      state.prefs.fontSize = Math.max(16, Math.min(25, state.prefs.fontSize + delta));
+      applyPrefs();
+      savePrefs();
+    }
+
+    function resetFontSize() {
+      state.prefs.fontSize = 19;
+      applyPrefs();
+      savePrefs();
+    }
+
+    function toggleTheme() {
+      state.prefs.lightMode = !state.prefs.lightMode;
+      applyPrefs();
+      savePrefs();
+    }
+
+    function toggleFastMode() {
+      state.prefs.fastMode = !state.prefs.fastMode;
+      applyPrefs();
+      savePrefs();
+    }
+
+    function loadStorage() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        state.profiles = raw.profiles || {};
+      } catch (_) {
+        state.profiles = {};
+      }
+    }
+
+    function saveStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ profiles: state.profiles }));
+    }
+
+    function getActiveProfile() {
+      return state.profiles[state.activeUser];
+    }
+
+    async function hashPassword(text) {
+      if (window.crypto && window.crypto.subtle) {
+        const enc = new TextEncoder().encode('cq_salt_' + text);
+        const buf = await crypto.subtle.digest('SHA-256', enc);
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      }
+      // Fallback simple si se abre por file:// sin crypto.subtle
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 'fb_' + (h >>> 0).toString(16);
+    }
+
+    function switchAuthTab(mode) {
+      state.authMode = mode;
+      const loginBtn = document.getElementById('tab-login-btn');
+      const regBtn = document.getElementById('tab-register-btn');
+      const confirmWrap = document.getElementById('confirm-pass-wrap');
+      const submitBtn = document.getElementById('auth-submit-btn');
+
+      if (mode === 'login') {
+        loginBtn.className = 'cq-btn cq-btn-sql';
+        regBtn.className = 'cq-btn';
+        confirmWrap.classList.add('hidden');
+        submitBtn.textContent = 'Entrar a jugar →';
+      } else {
+        loginBtn.className = 'cq-btn';
+        regBtn.className = 'cq-btn cq-btn-sql';
+        confirmWrap.classList.remove('hidden');
+        submitBtn.textContent = 'Crear mi cuenta →';
+      }
+      document.getElementById('auth-feedback').classList.add('hidden');
+    }
+
+    function togglePasswordVisibility(inputId, btnId) {
+      const inp = document.getElementById(inputId);
+      const btn = document.getElementById(btnId);
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        btn.textContent = '🙈 Ocultar';
+      } else {
+        inp.type = 'password';
+        btn.textContent = '👁️ Ver';
+      }
+    }
+
+    function showAuthFeedback(msg, isError) {
+      const box = document.getElementById('auth-feedback');
+      box.textContent = msg;
+      box.className = 'p-3.5 rounded-xl font-bold text-sm ' + (isError ? 'fb-error' : 'fb-success');
+      box.classList.remove('hidden');
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const rawName = document.getElementById('auth-username').value.trim();
+      const pass = document.getElementById('auth-password').value;
+      const pass2 = document.getElementById('auth-password-confirm').value;
+
+      if (rawName.length < 2) {
+        return showAuthFeedback('Escribí un nombre de al menos 2 letras.', true);
+      }
+      if (pass.length < 4) {
+        return showAuthFeedback('La contraseña debe tener al menos 4 caracteres.', true);
+      }
+
+      const key = rawName.toLowerCase();
+      const hashed = await hashPassword(pass);
+
+      if (state.authMode === 'register') {
+        if (state.profiles[key]) {
+          return showAuthFeedback('Ese usuario ya existe. Tocá "Iniciar Sesión" para entrar.', true);
+        }
+        if (pass !== pass2) {
+          return showAuthFeedback('Las contraseñas no coinciden. Revisalas con el botón "Ver".', true);
+        }
+        state.profiles[key] = {
+          displayName: rawName,
+          passHash: hashed,
+          python: [],
+          sql: [],
+          savedCode: { py: {}, sql: {} }
+        };
+        saveStorage();
+        enterSession(key);
+      } else {
+        const profile = state.profiles[key];
+        if (!profile) {
+          return showAuthFeedback('No encontramos ese usuario. Si es tu primera vez, tocá "Crear Cuenta".', true);
+        }
+        if (profile.passHash && profile.passHash !== hashed) {
+          return showAuthFeedback('Contraseña incorrecta. Probá de nuevo.', true);
+        }
+        if (!profile.passHash) {
+          profile.passHash = hashed;
+          saveStorage();
+        }
+        enterSession(key);
+      }
+    }
+
+    function renderSavedProfiles() {
+      const keys = Object.keys(state.profiles);
+      const box = document.getElementById('saved-profiles-box');
+      const list = document.getElementById('saved-profiles-list');
+      if (!keys.length) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      list.innerHTML = '';
+      keys.forEach(k => {
+        const p = state.profiles[k];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cq-snippet';
+        btn.textContent = '👤 ' + p.displayName;
+        btn.onclick = () => {
+          switchAuthTab('login');
+          document.getElementById('auth-username').value = p.displayName;
+          document.getElementById('auth-password').value = '';
+          document.getElementById('auth-password').focus();
+        };
+        list.appendChild(btn);
+      });
+    }
+
+    function enterSession(userKey) {
+      state.activeUser = userKey;
+      const profile = getActiveProfile();
+      if (!profile.savedCode) profile.savedCode = { py: {}, sql: {} };
+      document.getElementById('active-user-badge').textContent = '👤 ' + profile.displayName;
+      document.getElementById('user-controls').classList.remove('hidden');
+      document.getElementById('auth-password').value = '';
+      document.getElementById('auth-password-confirm').value = '';
+      goHome();
+    }
+
+    function logout() {
+      state.activeUser = null;
+      document.getElementById('user-controls').classList.add('hidden');
+      showView('view-login');
+      renderSavedProfiles();
+    }
+
+    function exportProgress() {
+      if (!state.activeUser) return;
+      const p = getActiveProfile();
+      const payload = { version: 3, key: state.activeUser, profile: p };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `codequest_${p.displayName.toLowerCase().replace(/\s+/g, '_')}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function triggerImport() {
+      document.getElementById('import-file-input').click();
+    }
+
+    function importProgress(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!data.key || !data.profile) throw new Error('Formato inválido');
+          state.profiles[data.key] = data.profile;
+          saveStorage();
+          enterSession(data.key);
+          alert('¡Progreso importado correctamente!');
+        } catch (err) {
+          alert('No se pudo importar el archivo JSON: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function showView(id) {
+      ['view-login', 'view-hub', 'view-python', 'view-sql'].forEach(v => {
+        document.getElementById(v).classList.toggle('hidden', v !== id);
+      });
+    }
+
+    function goHome() {
+      if (!state.activeUser) {
+        showView('view-login');
+        return;
+      }
+      updateHubStats();
+      showView('view-hub');
+    }
+
+    function updateHubStats() {
+      const p = getActiveProfile();
+      const pyDone = p.python.length;
+      const sqlDone = p.sql.length;
+      const pyTotal = PYTHON_LEVELS.length;
+      const sqlTotal = SQL_LEVELS.length;
+
+      document.getElementById('hub-py-count').textContent = `${pyDone} / ${pyTotal} niveles`;
+      document.getElementById('hub-py-bar').style.width = `${Math.round((pyDone / pyTotal) * 100)}%`;
+
+      document.getElementById('hub-sql-count').textContent = `${sqlDone} / ${sqlTotal} pistas`;
+      document.getElementById('hub-sql-bar').style.width = `${Math.round((sqlDone / sqlTotal) * 100)}%`;
+
+      document.getElementById('hub-total-progress').textContent = `🏆 Total: ${pyDone + sqlDone} / ${pyTotal + sqlTotal}`;
+    }
+
+    function openCampaign(name) {
+      if (name === 'python') {
+        showView('view-python');
+        loadPythonLevel(state.pyLevelIndex);
+      } else {
+        showView('view-sql');
+        ensureSqlDb().then(() => loadSqlLevel(state.sqlLevelIndex));
+      }
+    }
+
+    function markCompleted(campaign, levelId) {
+      const p = getActiveProfile();
+      if (!p[campaign].includes(levelId)) {
+        p[campaign].push(levelId);
+        saveStorage();
+      }
+      if (campaign === 'python') {
+        renderPythonQuests();
+        renderPythonTabs();
+      } else {
+        renderSqlQuests();
+        renderSqlTabs();
+      }
+    }
+
+    function toggleLessonBody(prefix) {
+      const body = document.getElementById(`${prefix}-lesson-body`);
+      const btn = document.getElementById(`${prefix}-lesson-toggle`);
+      if (!body || !btn) return;
+      const hidden = body.classList.toggle('hidden');
+      btn.textContent = hidden ? 'Mostrar' : 'Ocultar';
+    }
+
+    function insertAtCursor(textareaId, text) {
+      const el = document.getElementById(textareaId);
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      const val = el.value;
+      el.value = val.slice(0, start) + text + val.slice(end);
+      el.selectionStart = el.selectionEnd = start + text.length;
+      el.focus();
+      el.dispatchEvent(new Event('input'));
+    }
+
+    function showFeedback(prefix, msg, type) {
+      const box = document.getElementById(`${prefix}-feedback`);
+      box.textContent = msg;
+      box.className = 'p-4 rounded-xl font-bold ' + (type === 'success' ? 'fb-success' : type === 'error' ? 'fb-error' : 'fb-info');
+      box.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 2. CAMPAÑA 1: REINO DE PYTHON (2 MISIONES / 8 NIVELES)
+    // =========================================================================
     const PYTHON_QUESTS = [
-// ... existing code ...
-    const SQL_LEVELS = [
-      // --- EXPEDIENTE #01: EL ROBO DE CRÉDITOS ---
+      { id: 1, code: 'Misión 1', title: 'El Sendero del Aprendiz', diff: '⭐ Inicial', levelIds: [1, 2, 3, 4] },
+      { id: 2, code: 'Misión 2', title: 'El Dominio de la Lógica', diff: '⭐⭐ Intermedio', levelIds: [5, 6, 7, 8] }
+    ];
+
+    const PYTHON_SNIPPETS = [
+      'derecha()\n', 'izquierda()\n', 'arriba()\n', 'abajo()\n',
+      'recoger()\n', 'for i in range(3):\n    ', 'if hay_gema():\n    ',
+      'while not hay_muro("derecha"):\n    ', 'def mi_comando():\n    '
+    ];
+
+    const PYTHON_LEVELS = [
       {
-        id: 1,
-        questId: 1,
+        id: 1, questId: 1,
+        title: 'Nivel 1: Primeros Pasos',
+        concept: 'Secuencia',
+        lesson: 'Programar es darle instrucciones paso a paso a alguien que hace exactamente lo que le decís, en orden de arriba hacia abajo. Cada línea es una orden.',
+        example: '# Ejemplo: dar dos pasos hacia arriba\narriba()\narriba()',
+        description: 'Tu héroe debe caminar 3 pasos hacia la derecha para entrar al portal mágico.',
+        takeaway: 'Aprendiste a encadenar instrucciones en secuencia.',
+        cols: 5, rows: 3, start: [0, 1], portal: [3, 1], gems: [], walls: [[0,0],[1,0],[2,0],[3,0],[4,0],[0,2],[1,2],[2,2],[3,2],[4,2]], lava: [],
+        solution: 'derecha()\nderecha()\nderecha()',
+        hints: [
+          { label: 'Lógica', text: 'Contá cuántas casillas hay entre tu héroe y el portal hacia la derecha (son 3).' },
+          { label: 'Sintaxis', text: 'Cada paso se escribe en su propia línea usando `derecha()` con paréntesis vacíos.' },
+          { label: 'Estructura', text: 'Escribí `derecha()` tres veces, una debajo de la otra.' }
+        ]
+      },
+      {
+        id: 2, questId: 1,
+        title: 'Nivel 2: La Gema del Camino',
+        concept: 'Acciones',
+        lesson: 'Tu personaje puede hacer acciones en el lugar donde está parado. Primero te movés hasta el objeto y después ejecutás la acción para interactuar con él.',
+        example: '# Ejemplo: moverse y luego actuar\nderecha()\nrecoger()',
+        description: 'Avanzá hasta la gema brillante, juntala con recoger() y seguí hasta el portal.',
+        takeaway: 'Combinaste movimiento con acciones en el momento justo.',
+        cols: 5, rows: 3, start: [0, 1], portal: [4, 1], gems: [[2, 1]], walls: [[0,0],[1,0],[2,0],[3,0],[4,0],[0,2],[1,2],[2,2],[3,2],[4,2]], lava: [],
+        solution: 'derecha()\nderecha()\nrecoger()\nderecha()\nderecha()',
+        hints: [
+          { label: 'Lógica', text: 'La gema está a 2 pasos a la derecha. Después de juntarla, te faltan 2 pasos más para el portal.' },
+          { label: 'Sintaxis', text: 'Usá `derecha()` para moverte y `recoger()` justo cuando estés parado sobre la gema.' },
+          { label: 'Estructura', text: '2 veces `derecha()`, luego `recoger()`, y 2 veces más `derecha()`.' }
+        ]
+      },
+      {
+        id: 3, questId: 1,
+        title: 'Nivel 3: El Pasillo Largo',
+        concept: 'Bucle for',
+        lesson: 'Cuando tenés que repetir lo mismo varias veces, en vez de escribir la línea 5 veces, usás un bucle "for". Es como decir: "hacé esto N veces". Todo lo que va adentro lleva 4 espacios a la izquierda.',
+        example: '# Ejemplo: repetir 3 veces\nfor i in range(3):\n    arriba()',
+        description: 'El portal está a 5 pasos a la derecha. Usá un bucle for para llegar sin escribir 5 líneas repetidas.',
+        takeaway: 'Usaste tu primer bucle for para evitar código repetido.',
+        cols: 7, rows: 3, start: [0, 1], portal: [5, 1], gems: [], walls: [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[6,2]], lava: [],
+        solution: 'for i in range(5):\n    derecha()',
+        hints: [
+          { label: 'Lógica', text: 'Necesitás repetir exactamente la misma acción (ir a la derecha) 5 veces seguidas.' },
+          { label: 'Sintaxis', text: 'Escribí `for i in range(5):` y en la línea siguiente dejá 4 espacios antes de `derecha()`.' },
+          { label: 'Estructura', text: 'Completá el número:\nfor i in range(___):\n    derecha()' }
+        ]
+      },
+      {
+        id: 4, questId: 1,
+        title: 'Nivel 4: La Escalera de Piedra',
+        concept: 'Patrones en bucle',
+        lesson: 'Un bucle "for" puede repetir varios pasos juntos (un patrón). Todo lo que tenga 4 espacios de sangría se repite en cada vuelta.',
+        example: '# Ejemplo: subir en escalera 2 veces\nfor i in range(2):\n    arriba()\n    derecha()',
+        description: 'Subí por la escalera repitiendo 3 veces el patrón: un paso arriba y un paso a la derecha.',
+        takeaway: 'Automatizaste un patrón de varios pasos dentro de un bucle.',
+        cols: 5, rows: 5, start: [0, 4], portal: [3, 1], gems: [],
+        walls: [[1,4],[2,4],[3,4],[4,4],[2,3],[3,3],[4,3],[3,2],[4,2],[0,2],[0,1],[0,0],[1,1],[1,0],[2,0]],
+        lava: [],
+        solution: 'for i in range(3):\n    arriba()\n    derecha()',
+        hints: [
+          { label: 'Lógica', text: 'Cada escalón consiste en subir 1 casilla y moverse 1 a la derecha. Hay 3 escalones iguales.' },
+          { label: 'Sintaxis', text: 'Poné tanto `arriba()` como `derecha()` con 4 espacios debajo de `for i in range(3):`.' },
+          { label: 'Estructura', text: 'for i in range(3):\n    ___()\n    ___()' }
+        ]
+      },
+      {
+        id: 5, questId: 2,
+        title: 'Nivel 5: La Caja Mágica',
+        concept: 'Variables',
+        lesson: 'Una variable es como una cajita con etiqueta donde guardás un número o dato para reutilizarlo después. Si cambiás el número de la cajita, cambia en todo el programa.',
+        example: '# Ejemplo: guardar cantidad en una variable\npasos = 4\nfor i in range(pasos):\n    derecha()',
+        description: 'Creá una variable llamada pasos con el valor 4, y usala dentro de range(pasos) para llegar al portal.',
+        takeaway: 'Guardaste y reutilizaste valores usando variables.',
+        cols: 6, rows: 3, start: [0, 1], portal: [4, 1], gems: [], walls: [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2]], lava: [],
+        solution: 'pasos = 4\nfor i in range(pasos):\n    derecha()',
+        hints: [
+          { label: 'Lógica', text: 'Primero guardá el número 4 en una variable, y después pasale esa variable al bucle for.' },
+          { label: 'Sintaxis', text: 'Definí `pasos = 4` y luego usá `for i in range(pasos):`.' },
+          { label: 'Estructura', text: 'pasos = ___\nfor i in range(pasos):\n    derecha()' }
+        ]
+      },
+      {
+        id: 6, questId: 2,
+        title: 'Nivel 6: Detector de Gemas',
+        concept: 'Condicional if',
+        lesson: 'Un condicional "if" (si...) le permite al personaje decidir por sí mismo. Es como decir: "si ves una moneda en el piso, juntala; si no, seguí caminando".',
+        example: '# Ejemplo: revisar antes de actuar\nif hay_gema():\n    recoger()',
+        description: 'Caminá 5 pasos a la derecha con un bucle for. En cada paso, usá if hay_gema(): para recoger las gemas que encuentres.',
+        takeaway: 'Le diste capacidad de decisión a tu código con if.',
+        cols: 6, rows: 3, start: [0, 1], portal: [5, 1], gems: [[2, 1], [4, 1]], walls: [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2]], lava: [],
+        solution: 'for i in range(5):\n    derecha()\n    if hay_gema():\n        recoger()',
+        hints: [
+          { label: 'Lógica', text: 'En cada vuelta del bucle: primero avanzás a la derecha, y después preguntás si ahí hay una gema para juntarla.' },
+          { label: 'Sintaxis', text: 'Dentro del `for`, poné `if hay_gema():` (4 espacios) y debajo `recoger()` (8 espacios).' },
+          { label: 'Estructura', text: 'for i in range(5):\n    derecha()\n    if ___():\n        recoger()' }
+        ]
+      },
+      {
+        id: 7, questId: 2,
+        title: 'Nivel 7: Freno ante el Muro',
+        concept: 'Bucle while',
+        lesson: 'El bucle "while" (mientras...) repite algo sin saber de antemano cuántas veces hace falta: sigue andando mientras una condición sea verdadera, y frena sola cuando cambia.',
+        example: '# Ejemplo: caminar mientras el camino esté libre\nwhile not hay_muro("derecha"):\n    derecha()',
+        description: 'Avanzá a la derecha mientras NO haya un muro adelante. Cuando frenes ante el muro, bajá 2 pasos hasta el portal.',
+        takeaway: 'Dominaste el bucle while con sensores para frenar a tiempo.',
+        cols: 6, rows: 4, start: [0, 1], portal: [4, 3], gems: [],
+        walls: [[5,1],[0,2],[1,2],[2,2],[3,2],[5,2],[5,3]],
+        lava: [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0]],
+        solution: 'while not hay_muro("derecha"):\n    derecha()\nabajo()\nabajo()',
+        hints: [
+          { label: 'Lógica', text: 'El bucle while te lleva hasta justo antes del muro de la derecha. Afuera del bucle, solo bajás 2 veces.' },
+          { label: 'Sintaxis', text: 'Usá `while not hay_muro("derecha"):` con `derecha()` adentro, y luego `abajo()` dos veces sin sangría.' },
+          { label: 'Estructura', text: 'while not hay_muro("derecha"):\n    derecha()\n___()\n___()' }
+        ]
+      },
+      {
+        id: 8, questId: 2,
+        title: 'Nivel 8: Tu Propio Hechizo',
+        concept: 'Funciones (def)',
+        lesson: 'Una función ("def") es como inventar tu propio comando nuevo. Agrupás varios pasos bajo un nombre corto y después solo escribís ese nombre cada vez que lo necesitás.',
+        example: '# Ejemplo: crear tu propio comando\ndef doble_salto():\n    arriba()\n    arriba()\n\ndoble_salto()',
+        description: 'Creá una función llamada paso_doble() que avance 2 veces a la derecha y recoja una gema si hay. Luego llamala 3 veces para llegar al portal.',
+        takeaway: 'Creaste y reutilizaste tu propia función con def.',
+        cols: 7, rows: 3, start: [0, 1], portal: [6, 1], gems: [[2, 1], [4, 1]],
+        walls: [[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[0,2],[1,2],[2,2],[3,2],[4,2],[5,2],[6,2]],
+        lava: [],
+        solution: 'def paso_doble():\n    derecha()\n    derecha()\n    if hay_gema():\n        recoger()\n\npaso_doble()\npaso_doble()\npaso_doble()',
+        hints: [
+          { label: 'Lógica', text: 'Las gemas están cada 2 casillas y el portal a 6. Si creás un comando que avance 2 y revise si hay gema, solo lo llamás 3 veces.' },
+          { label: 'Sintaxis', text: 'Definí `def paso_doble():` con los pasos con sangría, y al final escribí `paso_doble()` 3 veces sin sangría.' },
+          { label: 'Estructura', text: 'def paso_doble():\n    derecha()\n    derecha()\n    if hay_gema():\n        recoger()\n\npaso_doble()\n...' }
+        ]
+      }
+    ];
+
+    let pySim = { x: 0, y: 0, gemsCollected: [], steps: 0 };
+
+    function renderPythonQuests() {
+      const box = document.getElementById('py-quest-selector');
+      const done = getActiveProfile().python;
+      box.innerHTML = '';
+      PYTHON_QUESTS.forEach((q, idx) => {
+        const count = q.levelIds.filter(id => done.includes(id)).length;
+        const active = idx === state.pyQuestIndex;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cq-card p-4 text-left space-y-1 cursor-pointer';
+        if (active) btn.style.borderColor = 'var(--py-accent)';
+        btn.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span style="color: var(--py-accent);">${q.code} • ${q.diff}</span>
+            <span>${count}/${q.levelIds.length} ${count === q.levelIds.length ? '🏆' : ''}</span>
+          </div>
+          <div class="font-extrabold text-base">${q.title}</div>
+        `;
+        btn.onclick = () => {
+          state.pyQuestIndex = idx;
+          const firstIdx = PYTHON_LEVELS.findIndex(l => l.id === q.levelIds[0]);
+          loadPythonLevel(firstIdx);
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function renderPythonTabs() {
+      const tabs = document.getElementById('py-level-tabs');
+      const done = getActiveProfile().python;
+      const activeQuest = PYTHON_QUESTS[state.pyQuestIndex];
+      tabs.innerHTML = '';
+      activeQuest.levelIds.forEach(lvlId => {
+        const idx = PYTHON_LEVELS.findIndex(l => l.id === lvlId);
+        const isCurrent = idx === state.pyLevelIndex;
+        const isDone = done.includes(lvlId);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cq-btn !min-h-[42px] !py-1.5 !px-3.5 text-sm ' + (isCurrent ? 'cq-btn-py' : '');
+        btn.textContent = `Nivel ${lvlId}${isDone ? ' ✓' : ''}`;
+        btn.onclick = () => loadPythonLevel(idx);
+        tabs.appendChild(btn);
+      });
+    }
+
+    function loadPythonLevel(index) {
+      state.pyLevelIndex = index;
+      state.pyHintsRevealed = 0;
+      const lvl = PYTHON_LEVELS[index];
+      const qIdx = PYTHON_QUESTS.findIndex(q => q.levelIds.includes(lvl.id));
+      if (qIdx >= 0) state.pyQuestIndex = qIdx;
+
+      renderPythonQuests();
+      renderPythonTabs();
+
+      document.getElementById('py-lesson-text').textContent = lvl.lesson;
+      document.getElementById('py-lesson-example').textContent = lvl.example;
+      document.getElementById('py-concept-badge').textContent = `Concepto: ${lvl.concept}`;
+      document.getElementById('py-level-title').textContent = lvl.title;
+      document.getElementById('py-level-desc').textContent = lvl.description;
+
+      const isDone = getActiveProfile().python.includes(lvl.id);
+      document.getElementById('py-done-badge').classList.toggle('hidden', !isDone);
+      document.getElementById('py-next-btn').classList.add('hidden');
+      document.getElementById('py-feedback').classList.add('hidden');
+
+      // Snippets
+      const snipBox = document.getElementById('py-snippets');
+      snipBox.innerHTML = '';
+      PYTHON_SNIPPETS.forEach(s => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cq-snippet';
+        b.textContent = s.trim();
+        b.onclick = () => insertAtCursor('py-code-editor', s);
+        snipBox.appendChild(b);
+      });
+
+      const editor = document.getElementById('py-code-editor');
+      const saved = getActiveProfile().savedCode.py[lvl.id];
+      editor.value = saved !== undefined ? saved : '';
+      editor.oninput = () => {
+        getActiveProfile().savedCode.py[lvl.id] = editor.value;
+        saveStorage();
+      };
+
+      renderHints('py');
+      resetPythonBoard();
+    }
+
+    function resetPythonBoard() {
+      const lvl = PYTHON_LEVELS[state.pyLevelIndex];
+      pySim = { x: lvl.start[0], y: lvl.start[1], gemsCollected: [], steps: 0 };
+      drawPythonGrid();
+    }
+
+    function drawPythonGrid() {
+      const lvl = PYTHON_LEVELS[state.pyLevelIndex];
+      const grid = document.getElementById('py-grid');
+      grid.style.gridTemplateColumns = `repeat(${lvl.cols}, minmax(0, 1fr))`;
+      grid.innerHTML = '';
+
+      for (let y = 0; y < lvl.rows; y++) {
+        for (let x = 0; x < lvl.cols; x++) {
+          const cell = document.createElement('div');
+          const isWall = lvl.walls.some(w => w[0] === x && w[1] === y);
+          const isLava = lvl.lava.some(l => l[0] === x && l[1] === y);
+          const isPortal = lvl.portal[0] === x && lvl.portal[1] === y;
+          const isGem = lvl.gems.some(g => g[0] === x && g[1] === y) && !pySim.gemsCollected.includes(`${x},${y}`);
+          const isHero = pySim.x === x && pySim.y === y;
+
+          let cls = 'cell-floor';
+          let icon = '';
+          if (isWall) { cls = 'cell-wall'; icon = '🧱'; }
+          else if (isLava) { cls = 'cell-lava'; icon = '🔥'; }
+          else if (isPortal) { cls = 'cell-portal'; icon = '🌀'; }
+          if (isGem) icon = '💎';
+          if (isHero) icon = '🧙';
+
+          cell.className = `grid-cell ${cls}`;
+          cell.textContent = icon;
+          grid.appendChild(cell);
+        }
+      }
+      document.getElementById('py-stats').textContent = `💎 Gemas: ${pySim.gemsCollected.length}/${lvl.gems.length} • Pasos: ${pySim.steps}`;
+    }
+
+    async function ensurePyodide() {
+      if (state.pyodide) return state.pyodide;
+      const status = document.getElementById('py-engine-status');
+      status.textContent = '⏳ Cargando Python 3 (solo la primera vez)...';
+      await loadExternalScript('https://cdn.jsdelivr.net/pyodide/v0.25.1/full/pyodide.js');
+      state.pyodide = await loadPyodide();
+      status.textContent = '✅ Python 3 listo';
+      return state.pyodide;
+    }
+
+    async function runPythonCode() {
+      if (state.pyRunning) return;
+      state.pyRunning = true;
+      const runBtn = document.getElementById('py-run-btn');
+      runBtn.disabled = true;
+
+      try {
+        const pyodide = await ensurePyodide();
+        const lvl = PYTHON_LEVELS[state.pyLevelIndex];
+        const userCode = document.getElementById('py-code-editor').value;
+
+        const envJson = JSON.stringify({
+          cols: lvl.cols, rows: lvl.rows, start: lvl.start,
+          portal: lvl.portal, gems: lvl.gems, walls: lvl.walls, lava: lvl.lava
+        });
+
+        const runner = `
+import json
+_env = json.loads(${JSON.stringify(envJson)})
+_x, _y = _env["start"][0], _env["start"][1]
+_gems = set((g[0], g[1]) for g in _env["gems"])
+_walls = set((w[0], w[1]) for w in _env["walls"])
+_lava = set((l[0], l[1]) for l in _env["lava"])
+_collected = set()
+_trace = []
+_MAX_STEPS = 60
+
+def _step_limit():
+    if len(_trace) >= _MAX_STEPS:
+        raise RuntimeError("Se superó el límite de 60 pasos (posible bucle infinito).")
+
+def _move(dx, dy):
+    global _x, _y
+    _step_limit()
+    nx, ny = _x + dx, _y + dy
+    if nx < 0 or ny < 0 or nx >= _env["cols"] or ny >= _env["rows"] or (nx, ny) in _walls:
+        raise RuntimeError("¡Chocaste contra un muro!")
+    _x, _y = nx, ny
+    _trace.append({"x": _x, "y": _y, "collected": list(_collected)})
+    if (_x, _y) in _lava:
+        raise RuntimeError("¡Caíste en la lava!")
+
+def derecha(): _move(1, 0)
+def izquierda(): _move(-1, 0)
+def arriba(): _move(0, -1)
+def abajo(): _move(0, 1)
+
+def hay_gema():
+    return (_x, _y) in _gems and (_x, _y) not in _collected
+
+def recoger():
+    _step_limit()
+    if hay_gema():
+        _collected.add((_x, _y))
+        _trace.append({"x": _x, "y": _y, "collected": list(_collected)})
+    else:
+        raise RuntimeError("Intentaste usar recoger(), pero no hay ninguna gema en esta casilla.")
+
+def hay_muro(dir_name):
+    dirs = {"derecha": (1,0), "izquierda": (-1,0), "arriba": (0,-1), "abajo": (0,1)}
+    if dir_name not in dirs:
+        raise RuntimeError("Dirección desconocida en hay_muro(). Usá 'derecha', 'izquierda', 'arriba' o 'abajo'.")
+    dx, dy = dirs[dir_name]
+    nx, ny = _x + dx, _y + dy
+    return nx < 0 or ny < 0 or nx >= _env["cols"] or ny >= _env["rows"] or (nx, ny) in _walls
+
+_err = None
+try:
+    exec(${JSON.stringify(userCode)}, globals())
+except Exception as e:
+    _err = str(e)
+
+json.dumps({"trace": _trace, "error": _err, "final": [_x, _y], "collectedCount": len(_collected)})
+`;
+        const resultStr = await pyodide.runPythonAsync(runner);
+        const result = JSON.parse(resultStr);
+
+        resetPythonBoard();
+        const delay = state.prefs.fastMode ? 40 : 260;
+        for (const step of result.trace) {
+          pySim.x = step.x;
+          pySim.y = step.y;
+          pySim.gemsCollected = step.collected.map(c => `${c[0]},${c[1]}`);
+          pySim.steps++;
+          drawPythonGrid();
+          await new Promise(r => setTimeout(r, delay));
+        }
+
+        if (result.error) {
+          showFeedback('py', `❌ ${result.error}`, 'error');
+        } else {
+          const atPortal = result.final[0] === lvl.portal[0] && result.final[1] === lvl.portal[1];
+          const allGems = result.collectedCount === lvl.gems.length;
+          if (atPortal && allGems) {
+            markCompleted('python', lvl.id);
+            document.getElementById('py-done-badge').classList.remove('hidden');
+            showFeedback('py', `🏆 ¡Excelente! Completaste ${lvl.title}. 🧠 ${lvl.takeaway}`, 'success');
+            if (state.pyLevelIndex < PYTHON_LEVELS.length - 1) {
+              document.getElementById('py-next-btn').classList.remove('hidden');
+            }
+          } else if (!allGems) {
+            showFeedback('py', `💡 ¡Casi! Te faltó recoger alguna gema (juntaste ${result.collectedCount} de ${lvl.gems.length}).`, 'info');
+          } else {
+            showFeedback('py', '💡 Tu código corrió sin errores, pero todavía no llegaste al portal 🌀.', 'info');
+          }
+        }
+      } catch (err) {
+        showFeedback('py', '❌ Error al ejecutar Python: ' + err.message, 'error');
+      } finally {
+        state.pyRunning = false;
+        runBtn.disabled = false;
+      }
+    }
+
+    function nextPythonLevel() {
+      if (state.pyLevelIndex < PYTHON_LEVELS.length - 1) {
+        loadPythonLevel(state.pyLevelIndex + 1);
+      }
+    }
+
+    // =========================================================================
+    // 3. CAMPAÑA 2: SECTOR SQL — DIVISIÓN CIBERDELITOS (4 EXPEDIENTES / 16 PISTAS)
+    // =========================================================================
+    const SQL_QUESTS = [
+      { id: 1, code: 'Expediente #01', title: 'El Robo de Créditos', diff: '⭐ Inicial', levelIds: [1, 2, 3, 4] },
+      { id: 2, code: 'Expediente #02', title: 'El Topo de Neo-Baires', diff: '⭐⭐ Intermedio', levelIds: [5, 6, 7, 8] },
+      { id: 3, code: 'Expediente #03', title: 'La Red de Contrabando', diff: '⭐⭐⭐ Avanzado', levelIds: [9, 10, 11, 12] },
+      { id: 4, code: 'Expediente #04', title: 'El Cerebro del Sindicato', diff: '⭐⭐⭐⭐ Experto', levelIds: [13, 14, 15, 16] }
+    ];
+
+    const SQL_GENERIC_SNIPPETS = [
+      'SELECT ', 'FROM ', 'WHERE ', 'AND ', 'ORDER BY ', 'DESC', 'ASC',
+      'LIMIT ', 'DISTINCT ', 'BETWEEN ', 'LIKE ', 'IS NULL',
+      'COUNT(*)', 'SUM()', 'AVG()', 'GROUP BY ', 'HAVING ', 'INNER JOIN ', 'ON '
+    ];
+
+    const SQL_SCHEMA_INFO = {
+      reportes_crimen: ['id', 'tipo', 'distrito', 'monto_robado', 'estado', 'fecha'],
+      ciudadanos: ['id', 'nombre', 'alias', 'edad', 'distrito', 'ocupacion', 'antecedentes'],
+      accesos_red: ['id', 'ciudadano_id', 'servidor', 'ip_origen', 'fecha', 'exitoso'],
+      transacciones: ['id', 'origen_id', 'destino_id', 'monto', 'concepto', 'fecha']
+    };
+
+    const SQL_SEED_SCRIPT = `
+      CREATE TABLE ciudadanos (
+        id INTEGER PRIMARY KEY,
+        nombre TEXT,
+        alias TEXT,
+        edad INTEGER,
+        distrito TEXT,
+        ocupacion TEXT,
+        antecedentes INTEGER
+      );
+      INSERT INTO ciudadanos VALUES
+        (1, 'Lucas Vera', 'ShadowBit', 29, 'Centro', 'Técnico de Redes', 2),
+        (2, 'Carla Méndez', 'Valkiria', 34, 'Puerto', 'Contadora', 1),
+        (3, 'Diego Sosa', 'ZeroCool', 22, 'Norte', 'Estudiante', 0),
+        (4, 'Martín Ríos', NULL, 41, 'Sur', 'Consultor', 3),
+        (5, 'Sofía Paz', 'Cipher', 27, 'Centro', 'Analista', 0),
+        (6, 'Bruno Kova', 'GhostLine', 31, 'Puerto', 'Logística', 2),
+        (7, 'Elena Cruz', 'Nova', 45, 'Norte', 'Directora', 0);
+
+      CREATE TABLE reportes_crimen (
+        id INTEGER PRIMARY KEY,
+        tipo TEXT,
+        distrito TEXT,
+        monto_robado INTEGER,
+        estado TEXT,
+        fecha TEXT
+      );
+      INSERT INTO reportes_crimen VALUES
+        (101, 'Robo Digital', 'Centro', 8500, 'Abierto', '2026-03-01'),
+        (102, 'Fraude', 'Puerto', 3200, 'Cerrado', '2026-03-02'),
+        (103, 'Extorsión', 'Centro', 4200, 'Abierto', '2026-03-04'),
+        (104, 'Robo Digital', 'Puerto', 12000, 'Abierto', '2026-03-05'),
+        (105, 'Sabotaje', 'Norte', 1500, 'Cerrado', '2026-03-06'),
+        (106, 'Fraude', 'Centro', 6400, 'Abierto', '2026-03-08'),
+        (107, 'Extorsión', 'Sur', 9100, 'Abierto', '2026-03-09'),
+        (108, 'Robo Digital', 'Sur', 2800, 'Cerrado', '2026-03-10');
+
+      CREATE TABLE accesos_red (
+        id INTEGER PRIMARY KEY,
+        ciudadano_id INTEGER,
+        servidor TEXT,
+        ip_origen TEXT,
+        fecha TEXT,
+        exitoso INTEGER
+      );
+      INSERT INTO accesos_red VALUES
+        (1, 1, 'Boveda-Central', '10.0.55.14', '2026-03-01', 1),
+        (2, 1, 'Nodo-Aduana', '10.0.55.14', '2026-03-03', 1),
+        (3, 2, 'Boveda-Central', '192.168.1.9', '2026-03-04', 0),
+        (4, 4, 'Boveda-Central', '10.0.55.88', '2026-03-05', 1),
+        (5, 4, 'Servidor-Fiscal', '10.0.55.88', '2026-03-06', 1),
+        (6, 6, 'Nodo-Aduana', '172.16.0.5', '2026-03-07', 1),
+        (7, 3, 'Portal-Publico', '10.0.55.20', '2026-03-08', 0),
+        (8, 2, 'Servidor-Fiscal', '192.168.1.9', '2026-03-09', 1);
+
+      CREATE TABLE transacciones (
+        id INTEGER PRIMARY KEY,
+        origen_id INTEGER,
+        destino_id INTEGER,
+        monto INTEGER,
+        concepto TEXT,
+        fecha TEXT
+      );
+      INSERT INTO transacciones VALUES
+        (1, 4, 1, 4500, 'Pago encriptado', '2026-03-02'),
+        (2, 4, 6, 3200, 'Logística nocturna', '2026-03-04'),
+        (3, 1, 2, 1800, 'Compra hardware', '2026-03-05'),
+        (4, 2, 6, 3600, 'Transferencia offshore', '2026-03-06'),
+        (5, 6, 3, 900, 'Mensajería', '2026-03-07'),
+        (6, 4, 2, 5100, 'Comisión Bóveda', '2026-03-09');
+    `;
+
+    const SQL_LEVELS = [
+      // --- EXPEDIENTE #01 ---
+      {
+        id: 1, questId: 1,
         title: 'Pista 1.1: Revisión del Archivo',
         concept: 'Lectura completa',
         lesson: 'Una tabla en SQL es como una planilla de Excel con filas y columnas. Para pedirle datos usamos SELECT (qué columnas quiero ver) y FROM (de qué tabla). El asterisco * significa "traeme todas las columnas".',
@@ -99,13 +1461,11 @@
           { label: 'Sintaxis', text: 'Usá `SELECT *` para traer todas las columnas y `FROM nombre_tabla` para indicar la fuente.' },
           { label: 'Estructura', text: 'Completá la tabla:\nSELECT * FROM ___;' }
         ],
-        starterCode: '',
         solution: 'SELECT * FROM reportes_crimen;',
         tables: ['reportes_crimen']
       },
       {
-        id: 2,
-        questId: 1,
+        id: 2, questId: 1,
         title: 'Pista 1.2: Casos Sin Resolver',
         concept: 'Columnas + Filtro',
         lesson: 'Si una tabla tiene muchos datos, podés elegir solo las columnas que te importan separándolas con comas. Además, WHERE funciona como un colador: deja pasar solo las filas que cumplen tu condición. Los textos siempre van entre comillas simples.',
@@ -119,19 +1479,17 @@
         takeaway: 'Elegiste columnas específicas y filtraste filas con WHERE.',
         hints: [
           { label: 'Lógica', text: 'Tenés que hacer dos cosas: elegir exactamente 4 columnas específicas y descartar las filas que no estén abiertas.' },
-          { label: 'Sintaxis', text: 'Separás las columnas con comas después de `SELECT`, y filtrás con `WHERE estado = \'Abierto\'` (textos entre comillas simples).' },
+          { label: 'Sintaxis', text: "Separás las columnas con comas después de `SELECT`, y filtrás con `WHERE estado = 'Abierto'` (textos entre comillas simples)." },
           { label: 'Estructura', text: "Completá los huecos:\nSELECT id, ___, ___, ___\nFROM reportes_crimen\nWHERE ___ = 'Abierto';" }
         ],
-        starterCode: '',
         solution: "SELECT id, tipo, distrito, monto_robado FROM reportes_crimen WHERE estado = 'Abierto';",
         tables: ['reportes_crimen']
       },
       {
-        id: 3,
-        questId: 1,
+        id: 3, questId: 1,
         title: 'Pista 1.3: Alerta en el Centro',
         concept: 'Condiciones múltiples',
-        lesson: 'Cuando necesitás que se cumplan dos requisitos al mismo tiempo, los unís con AND dentro del WHERE. Recordá: los textos llevan comillas simples (\'Centro\'), pero los números van sueltos sin comillas (5000).',
+        lesson: "Cuando necesitás que se cumplan dos requisitos al mismo tiempo, los unís con AND dentro del WHERE. Recordá: los textos llevan comillas simples ('Centro'), pero los números van sueltos sin comillas (5000).",
         example: "SELECT * FROM gastos\nWHERE categoria = 'Comida' AND monto > 1000;",
         description: 'Saltó una alarma por un golpe de alto valor en la zona céntrica. Aislá ese reporte urgente.',
         steps: [
@@ -141,17 +1499,15 @@
         ],
         takeaway: 'Combinaste dos condiciones al mismo tiempo usando AND.',
         hints: [
-          { label: 'Lógica', text: 'Deben cumplirse dos condiciones a la vez: la ubicación tiene que ser Centro y el monto tiene que superar 5000 (sin incluir 5000).' },
-          { label: 'Sintaxis', text: 'Uní ambas condiciones dentro del `WHERE` usando el operador lógico `AND`, y compará el número con `>` sin comillas.' },
+          { label: 'Lógica', text: 'Deben cumplirse dos condiciones a la vez: la ubicación tiene que ser Centro y el monto tiene que superar 5000.' },
+          { label: 'Sintaxis', text: 'Uní ambas condiciones dentro del `WHERE` usando `AND`, y compará el número con `>` sin comillas.' },
           { label: 'Estructura', text: "Completá las condiciones:\nSELECT * FROM reportes_crimen\nWHERE distrito = '___' AND monto_robado > ___;" }
         ],
-        starterCode: '',
         solution: "SELECT * FROM reportes_crimen WHERE distrito = 'Centro' AND monto_robado > 5000;",
         tables: ['reportes_crimen']
       },
       {
-        id: 4,
-        questId: 1,
+        id: 4, questId: 1,
         title: 'Pista 1.4: Prioridad Máxima',
         concept: 'Ordenamiento y Límite',
         lesson: 'ORDER BY ordena los resultados como cuando ordenás una tabla en Excel: ASC va de menor a mayor (A-Z) y DESC va de mayor a menor (Z-A). LIMIT corta la lista para mostrarte solo los primeros resultados (como un Top 3).',
@@ -168,15 +1524,13 @@
           { label: 'Sintaxis', text: 'El orden de las cláusulas en SQL es siempre: `SELECT ... FROM ... WHERE ... ORDER BY columna DESC LIMIT N;`' },
           { label: 'Estructura', text: "Completá la consulta:\nSELECT tipo, distrito, monto_robado\nFROM reportes_crimen\nWHERE estado = '___'\nORDER BY ___ DESC\nLIMIT ___;" }
         ],
-        starterCode: '',
         solution: "SELECT tipo, distrito, monto_robado FROM reportes_crimen WHERE estado = 'Abierto' ORDER BY monto_robado DESC LIMIT 3;",
         tables: ['reportes_crimen']
       },
 
-      // --- EXPEDIENTE #02: EL TOPO DE NEO-BAIRES ---
+      // --- EXPEDIENTE #02 ---
       {
-        id: 5,
-        questId: 2,
+        id: 5, questId: 2,
         title: 'Pista 2.1: Mapa de Jurisdicciones',
         concept: 'Valores únicos',
         lesson: 'Si muchas personas viven en el mismo barrio, al pedir la columna barrio te va a salir repetido mil veces. La palabra DISTINCT justo después de SELECT tacha los duplicados y deja cada valor una sola vez.',
@@ -188,17 +1542,15 @@
         ],
         takeaway: 'Eliminaste valores repetidos usando SELECT DISTINCT.',
         hints: [
-          { label: 'Lógica', text: 'Si pedís la columna distrito normalmente, cada zona se repetirá varias veces. Necesitás eliminar los repetidos y ordenar el resultado.' },
-          { label: 'Sintaxis', text: 'Agregá la palabra clave `DISTINCT` justo después de `SELECT`, y terminá con `ORDER BY distrito ASC`.' },
+          { label: 'Lógica', text: 'Si pedís la columna distrito normalmente, cada zona se repetirá varias veces. Necesitás eliminar los repetidos y ordenar.' },
+          { label: 'Sintaxis', text: 'Agregá `DISTINCT` justo después de `SELECT`, y terminá con `ORDER BY distrito ASC`.' },
           { label: 'Estructura', text: 'Completá las palabras clave:\nSELECT ___ distrito\nFROM ciudadanos\nORDER BY distrito ___;' }
         ],
-        starterCode: '',
         solution: 'SELECT DISTINCT distrito FROM ciudadanos ORDER BY distrito ASC;',
         tables: ['ciudadanos']
       },
       {
-        id: 6,
-        questId: 2,
+        id: 6, questId: 2,
         title: 'Pista 2.2: Perfil del Sospechoso',
         concept: 'Rangos (BETWEEN)',
         lesson: 'Para buscar números que estén dentro de un rango (por ejemplo, entre 10 y 20), SQL te da el atajo BETWEEN ... AND ... que incluye ambos extremos. Es más corto y fácil de leer que escribir dos condiciones separadas.',
@@ -212,16 +1564,14 @@
         takeaway: 'Usaste BETWEEN para filtrar rangos numéricos de forma limpia.',
         hints: [
           { label: 'Lógica', text: 'Tenés que combinar un filtro de rango inclusivo para la edad con una condición numérica sobre los antecedentes.' },
-          { label: 'Sintaxis', text: 'Podés usar `edad BETWEEN 25 AND 35` (o `edad >= 25 AND edad <= 35`) combinado con `AND antecedentes >= 1`.' },
+          { label: 'Sintaxis', text: 'Usá `edad BETWEEN 25 AND 35` combinado con `AND antecedentes >= 1`.' },
           { label: 'Estructura', text: 'Completá el filtro:\nSELECT nombre, alias, edad\nFROM ciudadanos\nWHERE edad BETWEEN ___ AND ___ AND antecedentes >= ___;' }
         ],
-        starterCode: '',
         solution: 'SELECT nombre, alias, edad FROM ciudadanos WHERE edad BETWEEN 25 AND 35 AND antecedentes >= 1;',
         tables: ['ciudadanos']
       },
       {
-        id: 7,
-        questId: 2,
+        id: 7, questId: 2,
         title: 'Pista 2.3: Subred Comprometida',
         concept: 'Patrones (LIKE)',
         lesson: 'Cuando no sabés el texto completo, sino solo cómo empieza o qué palabra contiene, usás LIKE en lugar de =. El símbolo % es un comodín que significa "cualquier texto que siga después".',
@@ -235,16 +1585,14 @@
         takeaway: 'Buscaste coincidencias parciales de texto con LIKE y el comodín %.',
         hints: [
           { label: 'Lógica', text: 'No buscás una IP exacta, sino cualquier texto que arranque con el prefijo 10.0.55., además de verificar que el login haya funcionado.' },
-          { label: 'Sintaxis', text: "Usá el operador `LIKE` con el comodín `%` al final del prefijo (`'10.0.55.%'`), y sumá `AND exitoso = 1`." },
+          { label: 'Sintaxis', text: "Usá `LIKE '10.0.55.%'` y sumá `AND exitoso = 1`." },
           { label: 'Estructura', text: "Completá el patrón:\nSELECT * FROM accesos_red\nWHERE ip_origen LIKE '___%' AND ___ = 1;" }
         ],
-        starterCode: '',
         solution: "SELECT * FROM accesos_red WHERE ip_origen LIKE '10.0.55.%' AND exitoso = 1;",
         tables: ['accesos_red']
       },
       {
-        id: 8,
-        questId: 2,
+        id: 8, questId: 2,
         title: 'Pista 2.4: Identidad Fantasma',
         concept: 'Valores nulos (IS NULL)',
         lesson: 'En bases de datos, cuando una celda quedó completamente vacía se llama NULL ("dato desconocido"). Como no es un texto ni un número, nunca se compara con = NULL; siempre se pregunta con IS NULL.',
@@ -260,15 +1608,13 @@
           { label: 'Sintaxis', text: 'Para comprobar si una columna es nula debés usar `WHERE columna IS NULL`.' },
           { label: 'Estructura', text: 'Completá la condición:\nSELECT id, nombre, ocupacion\nFROM ciudadanos\nWHERE ___ IS NULL;' }
         ],
-        starterCode: '',
         solution: 'SELECT id, nombre, ocupacion FROM ciudadanos WHERE alias IS NULL;',
         tables: ['ciudadanos']
       },
 
-      // --- EXPEDIENTE #03: LA RED DE CONTRABANDO ---
+      // --- EXPEDIENTE #03 ---
       {
-        id: 9,
-        questId: 3,
+        id: 9, questId: 3,
         title: 'Pista 3.1: Conteo en Zona Caliente',
         concept: 'Agregación (COUNT)',
         lesson: 'A veces no querés ver una lista larga de filas, sino saber "cuántas hay". La función COUNT(*) cuenta todas las filas que pasaron el filtro WHERE y te devuelve un único número.',
@@ -281,18 +1627,16 @@
         ],
         takeaway: 'Contaste registros automáticamente con COUNT(*).',
         hints: [
-          { label: 'Lógica', text: 'No querés listar los delitos uno por uno, sino contar cuántas filas cumplen la condición de pertenecer al Centro.' },
-          { label: 'Sintaxis', text: 'Usá la función `COUNT(*)` en el `SELECT` junto con `WHERE distrito = \'Centro\'`.' },
+          { label: 'Lógica', text: 'No querés listar los delitos uno por uno, sino contar cuántas filas pertenecen al Centro.' },
+          { label: 'Sintaxis', text: "Usá `COUNT(*)` en el `SELECT` junto con `WHERE distrito = 'Centro'`." },
           { label: 'Estructura', text: "Completá la consulta:\nSELECT ___(*) AS total\nFROM reportes_crimen\nWHERE distrito = '___';" }
         ],
-        starterCode: '',
         solution: "SELECT COUNT(*) AS total FROM reportes_crimen WHERE distrito = 'Centro';",
         ignoreColumnNames: true,
         tables: ['reportes_crimen']
       },
       {
-        id: 10,
-        questId: 3,
+        id: 10, questId: 3,
         title: 'Pista 3.2: Pérdidas por Distrito',
         concept: 'SUM + GROUP BY',
         lesson: 'Imaginá juntar boletas en pilas separadas por categoría y sumar cada pila. GROUP BY arma esas pilas (una por cada distrito) y SUM(columna) suma los números dentro de cada pila.',
@@ -305,18 +1649,16 @@
         ],
         takeaway: 'Agrupaste filas con GROUP BY y sumaste sus totales con SUM().',
         hints: [
-          { label: 'Lógica', text: 'Juntá todas las filas de un mismo distrito en un grupo, sumá sus montos robados y ordená de mayor a menor por esa suma.' },
-          { label: 'Sintaxis', text: 'Combiná `SUM(monto_robado)` con `GROUP BY distrito` y ordená con `ORDER BY SUM(monto_robado) DESC` (o usando un alias).' },
+          { label: 'Lógica', text: 'Juntá todas las filas de un mismo distrito en un grupo, sumá sus montos robados y ordená de mayor a menor.' },
+          { label: 'Sintaxis', text: 'Combiná `SUM(monto_robado)` con `GROUP BY distrito` y ordená con `ORDER BY total_robado DESC`.' },
           { label: 'Estructura', text: 'Completá las cláusulas:\nSELECT distrito, SUM(___) AS total_robado\nFROM reportes_crimen\nGROUP BY ___\nORDER BY total_robado ___;' }
         ],
-        starterCode: '',
         solution: 'SELECT distrito, SUM(monto_robado) AS total_robado FROM reportes_crimen GROUP BY distrito ORDER BY total_robado DESC;',
         ignoreColumnNames: true,
         tables: ['reportes_crimen']
       },
       {
-        id: 11,
-        questId: 3,
+        id: 11, questId: 3,
         title: 'Pista 3.3: Intrusos Reincidentes',
         concept: 'GROUP BY + HAVING',
         lesson: 'Esta es una regla de oro en SQL: WHERE filtra filas sueltas ANTES de armar los grupos; HAVING filtra los grupos DESPUÉS de contarlos o sumarlos (por ejemplo, "dejame solo las pilas que tengan 2 o más elementos").',
@@ -330,18 +1672,16 @@
         ],
         takeaway: 'Diferenciaste WHERE (filas) de HAVING (grupos ya contados).',
         hints: [
-          { label: 'Lógica', text: 'Primero filtrás solo los accesos exitosos (WHERE), después agrupás por ciudadano y finalmente filtrás los grupos que tengan al menos 2 accesos.' },
-          { label: 'Sintaxis', text: 'Recordá que `WHERE` filtra filas individuales antes de agrupar, mientras que `HAVING COUNT(*) >= 2` filtra grupos después de `GROUP BY`.' },
+          { label: 'Lógica', text: 'Primero filtrás solo los accesos exitosos (WHERE), después agrupás por ciudadano y finalmente filtrás los grupos con 2 o más accesos.' },
+          { label: 'Sintaxis', text: 'Usá `WHERE exitoso = 1`, `GROUP BY ciudadano_id` y `HAVING COUNT(*) >= 2`.' },
           { label: 'Estructura', text: 'Completá los bloques:\nSELECT ciudadano_id, COUNT(*) AS accesos\nFROM accesos_red\nWHERE exitoso = ___\nGROUP BY ___\nHAVING COUNT(*) >= ___\nORDER BY ciudadano_id ASC;' }
         ],
-        starterCode: '',
         solution: 'SELECT ciudadano_id, COUNT(*) AS accesos FROM accesos_red WHERE exitoso = 1 GROUP BY ciudadano_id HAVING COUNT(*) >= 2 ORDER BY ciudadano_id ASC;',
         ignoreColumnNames: true,
         tables: ['accesos_red']
       },
       {
-        id: 12,
-        questId: 3,
+        id: 12, questId: 3,
         title: 'Pista 3.4: Promedio por Modalidad',
         concept: 'AVG + GROUP BY',
         lesson: 'Así como SUM() suma y COUNT() cuenta, AVG() (de "Average") calcula el promedio matemático de una columna numérica en cada grupo.',
@@ -355,19 +1695,17 @@
         takeaway: 'Calculaste promedios por categoría usando AVG() y GROUP BY.',
         hints: [
           { label: 'Lógica', text: 'Agrupá los crímenes por su columna tipo y aplicá la función de promedio sobre monto_robado.' },
-          { label: 'Sintaxis', text: 'En SQL el promedio se calcula con `AVG(columna)`, acompañado de `GROUP BY tipo` y `ORDER BY tipo ASC`.' },
+          { label: 'Sintaxis', text: 'Usá `AVG(monto_robado)`, `GROUP BY tipo` y `ORDER BY tipo ASC`.' },
           { label: 'Estructura', text: 'Completá la función:\nSELECT tipo, ___(monto_robado) AS promedio\nFROM reportes_crimen\nGROUP BY ___\nORDER BY tipo ASC;' }
         ],
-        starterCode: '',
         solution: 'SELECT tipo, AVG(monto_robado) AS promedio FROM reportes_crimen GROUP BY tipo ORDER BY tipo ASC;',
         ignoreColumnNames: true,
         tables: ['reportes_crimen']
       },
 
-      // --- EXPEDIENTE #04: EL CEREBRO DEL SINDICATO ---
+      // --- EXPEDIENTE #04 ---
       {
-        id: 13,
-        questId: 4,
+        id: 13, questId: 4,
         title: 'Pista 4.1: Brecha en la Bóveda',
         concept: 'INNER JOIN + WHERE',
         lesson: 'En una base de datos real, la información se reparte en varias tablas para no repetir todo. INNER JOIN pega dos tablas lado a lado usando un dato en común (como el DNI o ID) indicado después de ON.',
@@ -381,17 +1719,15 @@
         ],
         takeaway: 'Cruzaste dos tablas distintas usando INNER JOIN ... ON.',
         hints: [
-          { label: 'Lógica', text: 'Tenés que unir ambas tablas mediante el ID del ciudadano para traducir el número a su nombre y alias reales, y filtrar por servidor y éxito.' },
-          { label: 'Sintaxis', text: "Usá `FROM accesos_red INNER JOIN ciudadanos ON accesos_red.ciudadano_id = ciudadanos.id` y luego `WHERE accesos_red.servidor = 'Boveda-Central' AND accesos_red.exitoso = 1`." },
+          { label: 'Lógica', text: 'Uní ambas tablas mediante el ID del ciudadano para traducir el número a su nombre y alias reales.' },
+          { label: 'Sintaxis', text: "Usá `FROM accesos_red INNER JOIN ciudadanos ON accesos_red.ciudadano_id = ciudadanos.id` y el `WHERE` correspondiente." },
           { label: 'Estructura', text: "Completá la unión:\nSELECT ciudadanos.nombre, ciudadanos.alias, accesos_red.fecha\nFROM accesos_red\nINNER JOIN ciudadanos ON ___ = ___\nWHERE accesos_red.servidor = 'Boveda-Central' AND accesos_red.exitoso = 1\nORDER BY accesos_red.id ASC;" }
         ],
-        starterCode: '',
         solution: "SELECT ciudadanos.nombre, ciudadanos.alias, accesos_red.fecha FROM accesos_red INNER JOIN ciudadanos ON accesos_red.ciudadano_id = ciudadanos.id WHERE accesos_red.servidor = 'Boveda-Central' AND accesos_red.exitoso = 1 ORDER BY accesos_red.id ASC;",
         tables: ['accesos_red', 'ciudadanos']
       },
       {
-        id: 14,
-        questId: 4,
+        id: 14, questId: 4,
         title: 'Pista 4.2: Sigue el Dinero',
         concept: 'INNER JOIN + Filtro numérico',
         lesson: 'Practiquemos otro JOIN para afianzarlo. La clave siempre es mirar qué columna de la Tabla A apunta al id de la Tabla B. Acá, origen_id en transacciones guarda el id del ciudadano que envió la plata.',
@@ -404,17 +1740,15 @@
         ],
         takeaway: 'Afianzaste INNER JOIN vinculando claves de emisor (origen_id).',
         hints: [
-          { label: 'Lógica', text: 'Querés ver quién envió los pagos más grandes (3000 o más), combinando el nombre del emisor con el monto y el concepto de cada envío.' },
-          { label: 'Sintaxis', text: 'Hacé `INNER JOIN ciudadanos ON transacciones.origen_id = ciudadanos.id`, filtrá con `WHERE transacciones.monto >= 3000` y ordená `DESC`.' },
+          { label: 'Lógica', text: 'Querés ver quién envió los pagos de 3000 o más, combinando el nombre del emisor con el monto y el concepto.' },
+          { label: 'Sintaxis', text: 'Hacé `INNER JOIN ciudadanos ON transacciones.origen_id = ciudadanos.id`, filtrá `>= 3000` y ordená `DESC`.' },
           { label: 'Estructura', text: 'Completá la consulta:\nSELECT ciudadanos.nombre, transacciones.monto, transacciones.concepto\nFROM transacciones\nINNER JOIN ciudadanos ON ___ = ___\nWHERE transacciones.monto >= ___\nORDER BY transacciones.monto DESC;' }
         ],
-        starterCode: '',
         solution: 'SELECT ciudadanos.nombre, transacciones.monto, transacciones.concepto FROM transacciones INNER JOIN ciudadanos ON transacciones.origen_id = ciudadanos.id WHERE transacciones.monto >= 3000 ORDER BY transacciones.monto DESC;',
         tables: ['transacciones', 'ciudadanos']
       },
       {
-        id: 15,
-        questId: 4,
+        id: 15, questId: 4,
         title: 'Pista 4.3: El Financista Principal',
         concept: 'INNER JOIN + GROUP BY',
         lesson: 'Podés combinar dos superpoderes que ya aprendiste: primero unís las tablas con INNER JOIN para tener nombres y montos juntos, y después agrupás por nombre con GROUP BY para sumar todo lo que envió cada persona.',
@@ -427,18 +1761,16 @@
         ],
         takeaway: 'Combinaste INNER JOIN + SUM + GROUP BY como un analista real.',
         hints: [
-          { label: 'Lógica', text: 'Combiná el cruce de tablas (JOIN) con una agrupación por nombre de ciudadano para sumar todas sus transferencias.' },
-          { label: 'Sintaxis', text: 'Usá `SELECT ciudadanos.nombre, SUM(transacciones.monto) AS total`, `INNER JOIN ... ON ...`, `GROUP BY ciudadanos.nombre` y `ORDER BY total DESC`.' },
+          { label: 'Lógica', text: 'Combiná el cruce de tablas (JOIN) con una agrupación por nombre de ciudadano para sumar sus transferencias.' },
+          { label: 'Sintaxis', text: 'Usá `SELECT ciudadanos.nombre, SUM(transacciones.monto) AS total`, `INNER JOIN`, `GROUP BY ciudadanos.nombre` y `ORDER BY total DESC`.' },
           { label: 'Estructura', text: 'Completá la consulta:\nSELECT ciudadanos.nombre, SUM(transacciones.monto) AS total\nFROM ciudadanos\nINNER JOIN transacciones ON ___ = ___\nGROUP BY ___\nORDER BY total DESC;' }
         ],
-        starterCode: '',
         solution: 'SELECT ciudadanos.nombre, SUM(transacciones.monto) AS total FROM ciudadanos INNER JOIN transacciones ON ciudadanos.id = transacciones.origen_id GROUP BY ciudadanos.nombre ORDER BY total DESC;',
         ignoreColumnNames: true,
         tables: ['ciudadanos', 'transacciones']
       },
       {
-        id: 16,
-        questId: 4,
+        id: 16, questId: 4,
         title: 'Pista 4.4: Orden de Arresto',
         concept: 'JOIN + Subconsulta',
         lesson: 'Una subconsulta es una consulta chiquita metida entre paréntesis dentro de otra. SQL resuelve primero lo que está entre paréntesis (por ejemplo, calcula el promedio general) y usa ese número automáticamente para comparar en el WHERE.',
@@ -452,85 +1784,223 @@
         ],
         takeaway: '¡Nivel experto! Usaste una subconsulta dinámica dentro de un JOIN.',
         hints: [
-          { label: 'Lógica', text: 'Como el promedio general puede cambiar, no conviene escribir un número fijo: tenés que calcular el promedio de la tabla transacciones dentro de la condición WHERE.' },
-          { label: 'Sintaxis', text: 'Colocá una subconsulta entre paréntesis en el WHERE: `WHERE transacciones.monto > (SELECT AVG(monto) FROM transacciones)`.' },
+          { label: 'Lógica', text: 'Calculá el promedio general de transacciones dentro del WHERE para comparar contra cada monto.' },
+          { label: 'Sintaxis', text: 'Colocá la subconsulta entre paréntesis: `WHERE transacciones.monto > (SELECT AVG(monto) FROM transacciones)`.' },
           { label: 'Estructura', text: 'Completá la subconsulta:\nSELECT ciudadanos.nombre, ciudadanos.alias, transacciones.monto\nFROM transacciones\nINNER JOIN ciudadanos ON transacciones.origen_id = ciudadanos.id\nWHERE transacciones.monto > (SELECT ___(monto) FROM ___)\nORDER BY transacciones.monto DESC;' }
         ],
-        starterCode: '',
         solution: 'SELECT ciudadanos.nombre, ciudadanos.alias, transacciones.monto FROM transacciones INNER JOIN ciudadanos ON transacciones.origen_id = ciudadanos.id WHERE transacciones.monto > (SELECT AVG(monto) FROM transacciones) ORDER BY transacciones.monto DESC;',
         tables: ['transacciones', 'ciudadanos']
       }
     ];
-// ... existing code ...
-    function toggleLessonBody(prefix) {
-      const body = document.getElementById(`${prefix}-lesson-body`);
-      const btn = document.getElementById(`${prefix}-lesson-toggle`);
-      if (!body || !btn) return;
-      const hidden = body.classList.toggle('hidden');
-      btn.textContent = hidden ? 'Mostrar' : 'Ocultar';
+
+    async function ensureSqlDb() {
+      if (state.sqlDb) return state.sqlDb;
+      const status = document.getElementById('sql-engine-status');
+      status.textContent = '⏳ Cargando SQLite...';
+      await loadExternalScript('https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js');
+      const SQL = await initSqlJs({
+        locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${file}`
+      });
+      state.sqlDb = new SQL.Database();
+      state.sqlDb.run(SQL_SEED_SCRIPT);
+      status.textContent = '✅ SQLite listo';
+      return state.sqlDb;
     }
 
-    function renderPythonLesson(levelId) {
-      const info = PYTHON_LESSONS[levelId];
-      if (!info) return;
-      let card = document.getElementById('py-lesson-card');
-      if (!card) {
-        const titleEl = document.getElementById('py-level-title');
-        const missionCard = titleEl ? titleEl.closest('.cq-card') : null;
-        if (missionCard && missionCard.parentElement) {
-          card = document.createElement('div');
-          card.id = 'py-lesson-card';
-          card.className = 'cq-card p-5 space-y-3';
-          card.style.borderColor = 'var(--py-accent)';
-          card.innerHTML = `
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h4 class="font-extrabold text-base" style="color: var(--py-accent);">📚 Mini-Lección (Explicado Fácil)</h4>
-              <button type="button" id="py-lesson-toggle" onclick="toggleLessonBody('py')" class="cq-snippet !min-h-[36px] !py-1 !px-3 text-xs">Ocultar</button>
-            </div>
-            <div id="py-lesson-body" class="space-y-3">
-              <p id="py-lesson-text" class="text-base leading-relaxed"></p>
-              <div class="rounded-xl p-3 cq-elevated space-y-1">
-                <p class="text-xs font-bold cq-muted">🧩 Ejemplo de referencia (sin spoilers):</p>
-                <pre id="py-lesson-example" class="font-mono text-sm overflow-x-auto whitespace-pre-wrap"></pre>
-              </div>
-            </div>
-          `;
-          missionCard.parentElement.insertBefore(card, missionCard);
-        }
-      }
-      const textEl = document.getElementById('py-lesson-text');
-      const exEl = document.getElementById('py-lesson-example');
-      if (textEl) textEl.textContent = info.lesson;
-      if (exEl) exEl.textContent = info.example;
+    function renderSqlQuests() {
+      const box = document.getElementById('sql-quest-selector');
+      const done = getActiveProfile().sql;
+      box.innerHTML = '';
+      SQL_QUESTS.forEach((q, idx) => {
+        const count = q.levelIds.filter(id => done.includes(id)).length;
+        const active = idx === state.sqlQuestIndex;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cq-card p-3.5 text-left space-y-1 cursor-pointer';
+        if (active) btn.style.borderColor = 'var(--sql-accent)';
+        btn.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span style="color: var(--sql-accent);">${q.code}</span>
+            <span>${count}/${q.levelIds.length} ${count === q.levelIds.length ? '🏆' : ''}</span>
+          </div>
+          <div class="font-extrabold text-sm">${q.title}</div>
+          <div class="text-xs cq-muted">${q.diff}</div>
+        `;
+        btn.onclick = () => {
+          state.sqlQuestIndex = idx;
+          const firstIdx = SQL_LEVELS.findIndex(l => l.id === q.levelIds[0]);
+          loadSqlLevel(firstIdx);
+        };
+        box.appendChild(btn);
+      });
     }
 
-    function loadPythonLevel(index) {
-      state.pyLevelIndex = index;
-      state.pyHintsRevealed = 0;
-      const lvl = PYTHON_LEVELS[index];
-      const qIdx = PYTHON_QUESTS.findIndex(q => q.levelIds.includes(lvl.id));
-      if (qIdx >= 0) state.pyQuestIndex = qIdx;
-      renderPythonQuests();
-      renderPythonTabs();
-      renderPythonLesson(lvl.id);
-// ... existing code ...
+    function renderSqlTabs() {
+      const tabs = document.getElementById('sql-level-tabs');
+      const done = getActiveProfile().sql;
+      const activeQuest = SQL_QUESTS[state.sqlQuestIndex];
+      tabs.innerHTML = '';
+      activeQuest.levelIds.forEach((lvlId, pos) => {
+        const idx = SQL_LEVELS.findIndex(l => l.id === lvlId);
+        const isCurrent = idx === state.sqlLevelIndex;
+        const isDone = done.includes(lvlId);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cq-btn !min-h-[42px] !py-1.5 !px-3.5 text-sm ' + (isCurrent ? 'cq-btn-sql' : '');
+        btn.textContent = `Pista ${activeQuest.id}.${pos + 1}${isDone ? ' ✓' : ''}`;
+        btn.onclick = () => loadSqlLevel(idx);
+        tabs.appendChild(btn);
+      });
+    }
+
+    function loadSqlLevel(index) {
+      state.sqlLevelIndex = index;
+      state.sqlHintsRevealed = 0;
+      const lvl = SQL_LEVELS[index];
+      const qIdx = SQL_QUESTS.findIndex(q => q.levelIds.includes(lvl.id));
+      if (qIdx >= 0) state.sqlQuestIndex = qIdx;
+
+      renderSqlQuests();
+      renderSqlTabs();
+
+      document.getElementById('sql-lesson-text').textContent = lvl.lesson;
+      document.getElementById('sql-lesson-example').textContent = lvl.example;
       document.getElementById('sql-concept-badge').textContent = `Enfoque: ${lvl.concept}`;
       document.getElementById('sql-level-title').textContent = lvl.title;
       document.getElementById('sql-level-desc').textContent = lvl.description;
 
-      // Mini-Lección pedagógica y checklist de objetivos
-      document.getElementById('sql-lesson-text').textContent = lvl.lesson || '';
-      document.getElementById('sql-lesson-example').textContent = lvl.example || '';
       const stepsList = document.getElementById('sql-steps-list');
       stepsList.innerHTML = '';
-      (lvl.steps || []).forEach(stepText => {
+      lvl.steps.forEach(s => {
         const li = document.createElement('li');
-        li.textContent = stepText;
+        li.textContent = s;
         stepsList.appendChild(li);
       });
 
+      const isDone = getActiveProfile().sql.includes(lvl.id);
+      document.getElementById('sql-done-badge').classList.toggle('hidden', !isDone);
+      document.getElementById('sql-next-btn').classList.add('hidden');
+      document.getElementById('sql-feedback').classList.add('hidden');
+      document.getElementById('sql-results-box').innerHTML = 'Ejecutá una consulta para ver los resultados acá.';
+      document.getElementById('sql-row-count').textContent = '';
+
+      // Esquema de tablas con botón Ver 3 filas
+      const schemaBox = document.getElementById('sql-schema-box');
+      schemaBox.innerHTML = '';
+      lvl.tables.forEach(tName => {
+        const cols = SQL_SCHEMA_INFO[tName] || [];
+        const card = document.createElement('div');
+        card.className = 'rounded-xl p-3.5 cq-elevated space-y-2';
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono font-extrabold" style="color: var(--sql-accent);">Tabla: ${tName}</span>
+            <button type="button" onclick="previewTable('${tName}')" class="cq-snippet !min-h-[34px] !py-1 !px-2.5 text-xs">👁️ Ver 3 filas</button>
+          </div>
+          <p class="font-mono text-xs cq-muted">${cols.join(' • ')}</p>
+        `;
+        schemaBox.appendChild(card);
+      });
+
+      // Snippets genéricos SQL
+      const snipBox = document.getElementById('sql-snippets');
+      snipBox.innerHTML = '';
+      SQL_GENERIC_SNIPPETS.forEach(s => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cq-snippet';
+        b.textContent = s.trim();
+        b.onclick = () => insertAtCursor('sql-code-editor', s);
+        snipBox.appendChild(b);
+      });
+
+      // Editor vacío por defecto (sin prellenado)
+      const editor = document.getElementById('sql-code-editor');
+      const saved = getActiveProfile().savedCode.sql[lvl.id];
+      editor.value = saved !== undefined ? saved : '';
+      editor.oninput = () => {
+        getActiveProfile().savedCode.sql[lvl.id] = editor.value;
+        saveStorage();
+      };
+
       renderHints('sql');
-// ... existing code ...
+    }
+
+    async function previewTable(tableName) {
+      const db = await ensureSqlDb();
+      const res = db.exec(`SELECT * FROM ${tableName} LIMIT 3;`);
+      renderSqlTable(res);
+      showFeedback('sql', `👁️ Mostrando 3 filas de muestra de "${tableName}" para que veas el formato de los datos.`, 'info');
+    }
+
+    function clearSqlEditor() {
+      const lvl = SQL_LEVELS[state.sqlLevelIndex];
+      document.getElementById('sql-code-editor').value = '';
+      getActiveProfile().savedCode.sql[lvl.id] = '';
+      saveStorage();
+    }
+
+    function renderSqlTable(execResult) {
+      const box = document.getElementById('sql-results-box');
+      const countEl = document.getElementById('sql-row-count');
+      if (!execResult || !execResult.length) {
+        box.innerHTML = '<p class="cq-muted">La consulta se ejecutó, pero devolvió 0 filas.</p>';
+        countEl.textContent = '0 filas';
+        return;
+      }
+      const { columns, values } = execResult[0];
+      countEl.textContent = `${values.length} fila${values.length === 1 ? '' : 's'}`;
+      let html = '<table class="sql-table"><thead><tr>';
+      columns.forEach(c => { html += `<th>${escapeHtml(String(c))}</th>`; });
+      html += '</tr></thead><tbody>';
+      values.forEach(row => {
+        html += '<tr>';
+        row.forEach(v => {
+          html += `<td>${v === null ? '<em class="cq-muted">NULL</em>' : escapeHtml(String(v))}</td>`;
+        });
+        html += '</tr>';
+      });
+      html += '</tbody></table>';
+      box.innerHTML = html;
+    }
+
+    function validateSqlResults(userRes, expectedRes, ignoreColNames) {
+      if (!userRes || !userRes.length) {
+        return { ok: false, reason: 'Tu consulta no devolvió ninguna fila.' };
+      }
+      const u = userRes[0];
+      const e = expectedRes[0];
+      if (u.columns.length !== e.columns.length) {
+        return { ok: false, reason: `Se esperaban ${e.columns.length} columnas y tu consulta devolvió ${u.columns.length}.` };
+      }
+      if (!ignoreColNames) {
+        const uCols = u.columns.map(c => c.toLowerCase());
+        const eCols = e.columns.map(c => c.toLowerCase());
+        if (JSON.stringify(uCols) !== JSON.stringify(eCols)) {
+          return { ok: false, reason: `Las columnas no coinciden con las pedidas (${e.columns.join(', ')}).` };
+        }
+      }
+      if (u.values.length !== e.values.length) {
+        return { ok: false, reason: `Se esperaban ${e.values.length} filas y devolviste ${u.values.length}.` };
+      }
+      const norm = rows => JSON.stringify(rows.map(r => r.map(v => typeof v === 'number' ? Math.round(v * 100) / 100 : v)));
+      if (norm(u.values) !== norm(e.values)) {
+        return { ok: false, reason: 'Los valores o el orden de las filas todavía no coinciden con lo pedido.' };
+      }
+      return { ok: true };
+    }
+
+    async function runSqlQuery() {
+      const query = document.getElementById('sql-code-editor').value.trim();
+      if (!query) {
+        return showFeedback('sql', '💡 Escribí una consulta SQL antes de ejecutar.', 'info');
+      }
+      try {
+        const db = await ensureSqlDb();
+        const lvl = SQL_LEVELS[state.sqlLevelIndex];
+        const userRes = db.exec(query);
+        const expectedRes = db.exec(lvl.solution);
+        renderSqlTable(userRes);
+
         const check = validateSqlResults(userRes, expectedRes, lvl.ignoreColumnNames);
         if (check.ok) {
           markCompleted('sql', lvl.id);
@@ -555,4 +2025,116 @@
         } else {
           showFeedback('sql', `💡 ¡Buen intento! ${check.reason} Revisá los puntos de "Tu consulta tiene que lograr esto" o usá una Pista si necesitás un empujón.`, 'info');
         }
-// ... existing code ...
+      } catch (err) {
+        showFeedback('sql', `❌ Error de sintaxis SQL: ${err.message}`, 'error');
+      }
+    }
+
+    function nextSqlLevel() {
+      if (state.sqlLevelIndex < SQL_LEVELS.length - 1) {
+        loadSqlLevel(state.sqlLevelIndex + 1);
+      }
+    }
+
+    // =========================================================================
+    // 4. PISTAS PROGRESIVAS, SOLUCIÓN PROTEGIDA Y GUÍA RÁPIDA
+    // =========================================================================
+    function renderHints(prefix) {
+      const lvl = prefix === 'py' ? PYTHON_LEVELS[state.pyLevelIndex] : SQL_LEVELS[state.sqlLevelIndex];
+      const revealed = prefix === 'py' ? state.pyHintsRevealed : state.sqlHintsRevealed;
+      const btn = document.getElementById(`${prefix}-hint-btn`);
+      const container = document.getElementById(`${prefix}-hints-container`);
+
+      btn.textContent = `💡 Pedir Pista (${revealed}/${lvl.hints.length})`;
+      btn.disabled = revealed >= lvl.hints.length;
+      container.innerHTML = '';
+
+      for (let i = 0; i < revealed; i++) {
+        const h = lvl.hints[i];
+        const card = document.createElement('div');
+        card.className = 'p-3.5 rounded-xl cq-elevated space-y-1 text-sm';
+        card.innerHTML = `
+          <div class="font-extrabold" style="color: var(--${prefix === 'py' ? 'py' : 'sql'}-accent);">Pista ${i + 1}: ${h.label}</div>
+          <pre class="whitespace-pre-wrap font-sans leading-relaxed">${escapeHtml(h.text)}</pre>
+        `;
+        container.appendChild(card);
+      }
+    }
+
+    function revealNextHint(prefix) {
+      const lvl = prefix === 'py' ? PYTHON_LEVELS[state.pyLevelIndex] : SQL_LEVELS[state.sqlLevelIndex];
+      if (prefix === 'py' && state.pyHintsRevealed < lvl.hints.length) {
+        state.pyHintsRevealed++;
+      } else if (prefix === 'sql' && state.sqlHintsRevealed < lvl.hints.length) {
+        state.sqlHintsRevealed++;
+      }
+      renderHints(prefix);
+    }
+
+    function revealSolution(prefix) {
+      const lvl = prefix === 'py' ? PYTHON_LEVELS[state.pyLevelIndex] : SQL_LEVELS[state.sqlLevelIndex];
+      const revealed = prefix === 'py' ? state.pyHintsRevealed : state.sqlHintsRevealed;
+      const remaining = lvl.hints.length - revealed;
+      const msg = remaining > 0
+        ? `Todavía te quedan ${remaining} pista(s) sin abrir. ¿Seguro que querés ver la solución completa ahora?`
+        : '¿Querés cargar la solución completa en el editor?';
+      if (!confirm(msg)) return;
+
+      const editor = document.getElementById(`${prefix}-code-editor`);
+      editor.value = lvl.solution;
+      editor.dispatchEvent(new Event('input'));
+      showFeedback(prefix, '🔑 Solución cargada en el editor. Leela con calma y ejecutala para ver cómo funciona.', 'info');
+    }
+
+    function openCheatSheet(campaign) {
+      const title = document.getElementById('cheatsheet-title');
+      const body = document.getElementById('cheatsheet-body');
+      if (campaign === 'python') {
+        title.textContent = '📖 Guía Rápida de Python (Sin Spoilers)';
+        body.innerHTML = `
+          <div class="p-3.5 rounded-xl cq-elevated"><strong>Movimientos y acciones:</strong><br><code>derecha()</code>, <code>izquierda()</code>, <code>arriba()</code>, <code>abajo()</code>, <code>recoger()</code></div>
+          <div class="p-3.5 rounded-xl cq-elevated"><strong>Repetir N veces (for):</strong><pre class="mt-1 font-mono">for i in range(4):\n    derecha()</pre></div>
+          <div class="p-3.5 rounded-xl cq-elevated"><strong>Decisiones (if):</strong><pre class="mt-1 font-mono">if hay_gema():\n    recoger()</pre></div>
+          <div class="p-3.5 rounded-xl cq-elevated"><strong>Repetir mientras (while):</strong><pre class="mt-1 font-mono">while not hay_muro("derecha"):\n    derecha()</pre></div>
+          <div class="p-3.5 rounded-xl cq-elevated"><strong>Crear tu propio comando (def):</strong><pre class="mt-1 font-mono">def mi_paso():\n    arriba()\n    derecha()</pre></div>
+        `;
+      } else {
+        title.textContent = '📖 Guía Rápida de SQL (Sin Spoilers)';
+        body.innerHTML = `
+          <div class="p-3.5 rounded-xl cq-elevated"><strong>Orden clásico de una consulta:</strong><pre class="mt-1 font-mono">SELECT columnas\nFROM tabla\nWHERE condicion\nGROUP BY columna\nHAVING condicion_grupo\nORDER BY columna DESC\nLIMIT cantidad;</pre></div>
+          <div class="p-3.5 rounded-xl cq-elevated"><strong>Filtros útiles en WHERE:</strong><br><code>=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>AND</code>, <code>BETWEEN 10 AND 20</code>, <code>LIKE 'prefijo%'</code>, <code>IS NULL</code></div>
+          <div class="p-3.5 rounded-xl cq-elevated"><strong>Funciones de resumen:</strong><br><code>COUNT(*)</code> (contar), <code>SUM(col)</code> (sumar), <code>AVG(col)</code> (promedio), <code>DISTINCT</code> (sin repetidos)</div>
+          <div class="p-3.5 rounded-xl cq-elevated"><strong>Cruzar dos tablas (JOIN):</strong><pre class="mt-1 font-mono">SELECT a.nombre, b.monto\nFROM tabla_b b\nINNER JOIN tabla_a a ON b.a_id = a.id;</pre></div>
+        `;
+      }
+      document.getElementById('cheatsheet-modal').classList.remove('hidden');
+    }
+
+    function closeCheatSheet() {
+      document.getElementById('cheatsheet-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 5. UTILIDADES E INICIO
+    // =========================================================================
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function loadExternalScript(src) {
+      return new Promise((resolve, reject) => {
+        if (document.querySelector(`script[src="${src}"]`)) return resolve();
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error('No se pudo cargar ' + src));
+        document.head.appendChild(s);
+      });
+    }
+
+    loadPrefs();
+    loadStorage();
+    renderSavedProfiles();
+  </script>
+</body>
+</html>
