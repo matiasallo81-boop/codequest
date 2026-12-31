@@ -1,0 +1,2352 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeQuest — Aprende Python y SQL</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =====================================================================
+       VARIABLES DE ACCESIBILIDAD Y TEMAS (WCAG AAA / SIN BRILLO NEÓN)
+       ===================================================================== */
+    :root {
+      --base-size: 19px;
+      --font-ui: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-code: 'Cascadia Code', 'Consolas', 'Menlo', 'Monaco', monospace;
+    }
+
+    /* Modo Oscuro Suave (Default) */
+    [data-theme="dark"] {
+      --bg-page: #12161f;
+      --bg-card: #1c222e;
+      --bg-elevated: #252d3d;
+      --bg-input: #0e121a;
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --border-strong: #475569;
+      --border-subtle: #334155;
+      --focus-ring: #38bdf8;
+
+      /* Acentos temáticos accesibles */
+      --py-accent: #f59e0b;
+      --py-accent-bg: rgba(245, 158, 11, 0.16);
+      --py-btn-bg: #f59e0b;
+      --py-btn-text: #0f172a;
+
+      --sql-accent: #06b6d4;
+      --sql-accent-bg: rgba(6, 182, 212, 0.16);
+      --sql-btn-bg: #06b6d4;
+      --sql-btn-text: #0f172a;
+
+      --ok-bg: #064e3b;
+      --ok-border: #34d399;
+      --ok-text: #ecfdf5;
+
+      --err-bg: #4c0519;
+      --err-border: #fb7185;
+      --err-text: #fff1f2;
+
+      --info-bg: #1e293b;
+      --info-border: #94a3b8;
+      --info-text: #f1f5f9;
+
+      --tile-floor: #1e293b;
+      --tile-wall: #475569;
+      --tile-lava: #991b1b;
+      --zebra-row: rgba(255, 255, 255, 0.04);
+    }
+
+    /* Modo Claro Alto Contraste */
+    [data-theme="light"] {
+      --bg-page: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-elevated: #f1f5f9;
+      --bg-input: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #334155;
+      --border-strong: #94a3b8;
+      --border-subtle: #cbd5e1;
+      --focus-ring: #0369a1;
+
+      --py-accent: #b45309;
+      --py-accent-bg: #fef3c7;
+      --py-btn-bg: #b45309;
+      --py-btn-text: #ffffff;
+
+      --sql-accent: #0e7490;
+      --sql-accent-bg: #cffafe;
+      --sql-btn-bg: #0e7490;
+      --sql-btn-text: #ffffff;
+
+      --ok-bg: #d1fae5;
+      --ok-border: #047857;
+      --ok-text: #064e3b;
+
+      --err-bg: #ffe4e6;
+      --err-border: #be123c;
+      --err-text: #881337;
+
+      --info-bg: #e2e8f0;
+      --info-border: #475569;
+      --info-text: #0f172a;
+
+      --tile-floor: #e2e8f0;
+      --tile-wall: #64748b;
+      --tile-lava: #dc2626;
+      --zebra-row: #f1f5f9;
+    }
+
+    html {
+      font-size: var(--base-size);
+    }
+
+    body {
+      font-family: var(--font-ui);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Anillos de foco siempre visibles y gruesos */
+    *:focus-visible {
+      outline: 3px solid var(--focus-ring) !important;
+      outline-offset: 2px !important;
+    }
+
+    /* Clases de utilidad conectadas a variables de tema */
+    .cq-card {
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-subtle);
+      border-radius: 1rem;
+    }
+
+    .cq-elevated {
+      background-color: var(--bg-elevated);
+      border: 2px solid var(--border-subtle);
+    }
+
+    .cq-muted { color: var(--text-muted); }
+
+    .cq-btn {
+      min-height: 48px;
+      padding: 0.6rem 1.1rem;
+      border-radius: 0.75rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .cq-btn:active { transform: scale(0.98); }
+    .cq-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .cq-btn-secondary {
+      background-color: var(--bg-elevated);
+      color: var(--text-main);
+      border: 2px solid var(--border-strong);
+    }
+    .cq-btn-secondary:hover:not(:disabled) {
+      border-color: var(--focus-ring);
+    }
+
+    .cq-btn-py {
+      background-color: var(--py-btn-bg);
+      color: var(--py-btn-text);
+      border: 2px solid transparent;
+    }
+    .cq-btn-sql {
+      background-color: var(--sql-btn-bg);
+      color: var(--sql-btn-text);
+      border: 2px solid transparent;
+    }
+
+    .cq-badge-py {
+      background-color: var(--py-accent-bg);
+      color: var(--py-accent);
+      border: 2px solid var(--py-accent);
+    }
+    .cq-badge-sql {
+      background-color: var(--sql-accent-bg);
+      color: var(--sql-accent);
+      border: 2px solid var(--sql-accent);
+    }
+
+    /* Editor de código grande y nítido */
+    .cq-editor {
+      font-family: var(--font-code);
+      font-size: 0.95rem;
+      line-height: 1.6;
+      background-color: var(--bg-input);
+      color: var(--text-main);
+      border: 2px solid var(--border-strong);
+      border-radius: 0.75rem;
+      tab-size: 4;
+      width: 100%;
+      padding: 0.9rem;
+      resize: vertical;
+    }
+
+    /* Snippets táctiles */
+    .cq-snippet {
+      min-height: 44px;
+      padding: 0.4rem 0.8rem;
+      border-radius: 0.65rem;
+      font-family: var(--font-code);
+      font-size: 0.85rem;
+      font-weight: 700;
+      background-color: var(--bg-elevated);
+      color: var(--text-main);
+      border: 2px solid var(--border-strong);
+      cursor: pointer;
+    }
+    .cq-snippet:hover { border-color: var(--focus-ring); }
+
+    /* Feedback banners */
+    .fb-success {
+      background-color: var(--ok-bg);
+      border: 2px solid var(--ok-border);
+      color: var(--ok-text);
+    }
+    .fb-error {
+      background-color: var(--err-bg);
+      border: 2px solid var(--err-border);
+      color: var(--err-text);
+    }
+    .fb-info {
+      background-color: var(--info-bg);
+      border: 2px solid var(--info-border);
+      color: var(--info-text);
+    }
+
+    /* Tablero 2D de Python */
+    .py-tile {
+      aspect-ratio: 1 / 1;
+      border-radius: 0.65rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      user-select: none;
+      font-size: 1.45rem;
+      border: 2px solid var(--border-subtle);
+    }
+    .py-tile-floor { background-color: var(--tile-floor); }
+    .py-tile-wall { background-color: var(--tile-wall); border-color: var(--border-strong); }
+    .py-tile-lava { background-color: var(--tile-lava); border-color: #f87171; }
+
+    /* Tabla SQL con zebra striping */
+    .sql-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-code);
+      font-size: 0.9rem;
+    }
+    .sql-table th {
+      text-align: left;
+      padding: 0.75rem 0.9rem;
+      background-color: var(--bg-elevated);
+      border-bottom: 2px solid var(--border-strong);
+      color: var(--sql-accent);
+      white-space: nowrap;
+    }
+    .sql-table td {
+      padding: 0.7rem 0.9rem;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+    .sql-table tbody tr:nth-child(even) {
+      background-color: var(--zebra-row);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ======================================================================= -->
+  <!-- BARRA SUPERIOR SIEMPRE VISIBLE (ACCESIBILIDAD + PERFIL)                 -->
+  <!-- ======================================================================= -->
+  <header class="sticky top-0 z-40 border-b-2" style="background-color: var(--bg-card); border-color: var(--border-subtle);">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+
+      <!-- Logo / Inicio -->
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="handleLogoClick()" class="cq-btn cq-btn-secondary !px-3" aria-label="Ir al inicio de CodeQuest">
+          <span class="font-mono font-extrabold" style="color: var(--py-accent);">&lt;/&gt;</span>
+          <span class="font-extrabold tracking-tight">CodeQuest</span>
+        </button>
+      </div>
+
+      <!-- Controles de Accesibilidad (siempre accesibles) -->
+      <div class="flex flex-wrap items-center gap-2" role="region" aria-label="Controles de accesibilidad visual">
+        <div class="inline-flex items-center rounded-xl overflow-hidden border-2" style="border-color: var(--border-strong); background-color: var(--bg-elevated);">
+          <button type="button" onclick="changeFontSize(-1)" class="cq-btn !min-h-[48px] !rounded-none !px-3 !border-0" title="Achicar texto" aria-label="Achicar texto">A-</button>
+          <button type="button" onclick="resetFontSize()" class="cq-btn !min-h-[48px] !rounded-none !px-3 !border-x-2" style="border-color: var(--border-strong);" title="Tamaño normal" aria-label="Tamaño normal de texto">A</button>
+          <button type="button" onclick="changeFontSize(1)" class="cq-btn !min-h-[48px] !rounded-none !px-3 !border-0" title="Agrandar texto" aria-label="Agrandar texto">A+</button>
+        </div>
+
+        <button type="button" id="btn-theme-toggle" onclick="toggleTheme()" class="cq-btn cq-btn-secondary text-sm" aria-label="Cambiar entre modo oscuro y claro">
+          <span id="theme-icon">☀️</span>
+          <span id="theme-label">Modo Claro</span>
+        </button>
+
+        <button type="button" id="btn-motion-toggle" onclick="toggleFastMode()" class="cq-btn cq-btn-secondary text-sm" aria-pressed="false">
+          <span id="motion-icon">🐢</span>
+          <span id="motion-label">Animación: Normal</span>
+        </button>
+      </div>
+
+      <!-- Perfil activo y Exportar/Importar -->
+      <div id="header-user-controls" class="hidden flex flex-wrap items-center gap-2">
+        <span class="px-3 py-2 rounded-xl font-bold text-sm cq-elevated">
+          👤 <span id="header-username"></span>
+        </span>
+        <button type="button" onclick="exportProgress()" class="cq-btn cq-btn-secondary text-sm">
+          💾 Exportar
+        </button>
+        <label class="cq-btn cq-btn-secondary text-sm">
+          📂 Importar
+          <input type="file" accept=".json,application/json" class="hidden" onchange="importProgress(event)" />
+        </label>
+        <button type="button" onclick="logoutUser()" class="cq-btn cq-btn-secondary text-sm">
+          🚪 Salir
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 flex flex-col">
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 1: LOGIN CON USUARIO Y CONTRASEÑA                               -->
+    <!-- ===================================================================== -->
+    <section id="view-login" class="flex-1 flex items-center justify-center p-4 sm:p-8">
+      <div class="w-full max-w-lg cq-card p-6 sm:p-8 space-y-6">
+        <div>
+          <h1 class="text-3xl font-extrabold mb-2">Bienvenido a CodeQuest</h1>
+          <p class="cq-muted">
+            Aprendé <strong>Python</strong> y <strong>SQL</strong> desde cero con ejecución real en tu navegador, letras grandes y diseño cómodo para la vista.
+          </p>
+        </div>
+
+        <!-- Selector de modo: Iniciar Sesión / Crear Cuenta -->
+        <div class="grid grid-cols-2 gap-2 p-1.5 rounded-xl cq-elevated" role="tablist" aria-label="Modo de acceso">
+          <button type="button" id="tab-auth-login" onclick="setAuthMode('login')" class="cq-btn cq-btn-py text-base" role="tab" aria-selected="true">
+            🔑 Iniciar Sesión
+          </button>
+          <button type="button" id="tab-auth-register" onclick="setAuthMode('register')" class="cq-btn cq-btn-secondary !border-0 text-base" role="tab" aria-selected="false">
+            ✨ Crear Cuenta
+          </button>
+        </div>
+
+        <form onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label for="username-input" class="block font-bold mb-2">Nombre de usuario</label>
+            <input
+              id="username-input"
+              type="text"
+              required
+              maxlength="24"
+              autocomplete="username"
+              placeholder="Ej: Martín, Laura, Alex..."
+              class="w-full px-4 py-3 rounded-xl border-2 text-base"
+              style="background-color: var(--bg-input); border-color: var(--border-strong); color: var(--text-main);"
+            />
+          </div>
+
+          <div>
+            <label for="password-input" class="block font-bold mb-2">Contraseña</label>
+            <div class="flex gap-2">
+              <input
+                id="password-input"
+                type="password"
+                required
+                minlength="4"
+                maxlength="64"
+                autocomplete="current-password"
+                placeholder="Mínimo 4 caracteres"
+                class="flex-1 min-w-0 px-4 py-3 rounded-xl border-2 text-base"
+                style="background-color: var(--bg-input); border-color: var(--border-strong); color: var(--text-main);"
+              />
+              <button
+                type="button"
+                id="btn-toggle-pass"
+                onclick="togglePasswordVisibility()"
+                class="cq-btn cq-btn-secondary !px-3.5 text-sm shrink-0"
+                aria-label="Mostrar u ocultar contraseña"
+                aria-pressed="false"
+              >
+                👁️ Ver
+              </button>
+            </div>
+          </div>
+
+          <div id="password-confirm-wrapper" class="hidden">
+            <label for="password-confirm-input" class="block font-bold mb-2">Repetí la contraseña</label>
+            <input
+              id="password-confirm-input"
+              type="password"
+              minlength="4"
+              maxlength="64"
+              autocomplete="new-password"
+              placeholder="Escribí la misma contraseña"
+              class="w-full px-4 py-3 rounded-xl border-2 text-base"
+              style="background-color: var(--bg-input); border-color: var(--border-strong); color: var(--text-main);"
+            />
+          </div>
+
+          <div id="login-feedback" class="hidden p-4 rounded-xl font-bold text-sm" role="alert"></div>
+
+          <button id="login-submit-btn" type="submit" class="cq-btn cq-btn-py w-full text-lg">
+            ▶ Entrar a las Campañas
+          </button>
+        </form>
+
+        <div id="saved-profiles-box" class="hidden pt-4 border-t-2" style="border-color: var(--border-subtle);">
+          <p class="font-bold mb-2">Usuarios en este dispositivo (tocá uno para completar el nombre):</p>
+          <div id="saved-profiles-list" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <p class="text-sm cq-muted">
+          Tu cuenta, tu progreso y tu código se guardan en este dispositivo. Usá <strong>Exportar</strong> e <strong>Importar</strong> para llevar tu avance entre PC y celular.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 2: PANEL DE CAMPAÑAS (HUB)                                      -->
+    <!-- ===================================================================== -->
+    <section id="view-hub" class="hidden flex-1 p-4 sm:p-8">
+      <div class="max-w-6xl mx-auto space-y-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <h1 class="text-3xl font-extrabold">Panel de Campañas</h1>
+            <p class="cq-muted mt-1">Elegí una campaña para empezar o continuar desde donde dejaste.</p>
+          </div>
+          <div class="cq-card px-5 py-3 inline-flex items-center gap-3 self-start">
+            <span class="font-bold">Progreso Total:</span>
+            <span id="hub-total-progress" class="font-extrabold text-xl" style="color: var(--py-accent);">0 / 16</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Campaña Python -->
+          <article class="cq-card p-6 sm:p-7 flex flex-col justify-between gap-6" style="border-color: var(--py-accent);">
+            <div class="space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-lg font-bold text-sm cq-badge-py">🛡️ Fantasía RPG</span>
+                <span class="text-sm font-mono cq-muted">Python 3 Real</span>
+              </div>
+              <h2 class="text-2xl font-extrabold" style="color: var(--py-accent);">Reino de Python</h2>
+              <p class="cq-muted">
+                Guiá a tu héroe por 8 niveles: secuencias, recolección de gemas, bucles <code class="font-mono font-bold">for</code>, variables, condicionales <code class="font-mono font-bold">if</code>, bucles <code class="font-mono font-bold">while</code> y funciones <code class="font-mono font-bold">def</code>.
+              </p>
+            </div>
+
+            <div class="space-y-4">
+              <div>
+                <div class="flex justify-between font-bold text-sm mb-2">
+                  <span>Niveles completados</span>
+                  <span id="hub-py-count">0 / 8 niveles</span>
+                </div>
+                <div class="w-full h-4 rounded-full overflow-hidden cq-elevated">
+                  <div id="hub-py-bar" class="h-full" style="width: 0%; background-color: var(--py-accent);"></div>
+                </div>
+              </div>
+              <button type="button" onclick="openCampaign('python')" class="cq-btn cq-btn-py w-full text-lg">
+                ▶ Entrar al Reino de Python
+              </button>
+            </div>
+          </article>
+
+          <!-- Campaña SQL -->
+          <article class="cq-card p-6 sm:p-7 flex flex-col justify-between gap-6" style="border-color: var(--sql-accent);">
+            <div class="space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-lg font-bold text-sm cq-badge-sql">💾 Cyberpunk Accesible</span>
+                <span class="text-sm font-mono cq-muted">SQLite Real</span>
+              </div>
+              <h2 class="text-2xl font-extrabold" style="color: var(--sql-accent);">Sector SQL</h2>
+              <p class="cq-muted">
+                Resolvé 8 misiones consultando bases de datos reales: <code class="font-mono font-bold">SELECT</code>, <code class="font-mono font-bold">WHERE</code>, <code class="font-mono font-bold">AND</code>, <code class="font-mono font-bold">ORDER BY</code>, <code class="font-mono font-bold">LIKE</code>, <code class="font-mono font-bold">GROUP BY</code> y <code class="font-mono font-bold">INNER JOIN</code>.
+              </p>
+            </div>
+
+            <div class="space-y-4">
+              <div>
+                <div class="flex justify-between font-bold text-sm mb-2">
+                  <span>Misiones completadas</span>
+                  <span id="hub-sql-count">0 / 8 niveles</span>
+                </div>
+                <div class="w-full h-4 rounded-full overflow-hidden cq-elevated">
+                  <div id="hub-sql-bar" class="h-full" style="width: 0%; background-color: var(--sql-accent);"></div>
+                </div>
+              </div>
+              <button type="button" onclick="openCampaign('sql')" class="cq-btn cq-btn-sql w-full text-lg">
+                ▶ Entrar al Sector SQL
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 3: CAMPAÑA PYTHON (REINO DE PYTHON)                             -->
+    <!-- ===================================================================== -->
+    <section id="view-python" class="hidden flex-1 p-3 sm:p-6">
+      <div class="max-w-7xl mx-auto space-y-5">
+
+        <!-- Cabecera de campaña + Selector de 8 niveles -->
+        <div class="cq-card p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="button" onclick="navigateTo('hub')" class="cq-btn cq-btn-secondary">← Campañas</button>
+              <div>
+                <h2 class="text-xl font-extrabold" style="color: var(--py-accent);">🛡️ Reino de Python</h2>
+                <p id="py-engine-status" class="text-sm font-bold cq-muted">Preparando motor Python...</p>
+              </div>
+            </div>
+            <button type="button" onclick="openCheatSheet('python')" class="cq-btn cq-btn-secondary">
+              📖 Guía Rápida
+            </button>
+          </div>
+
+          <div id="py-level-tabs" class="flex flex-wrap gap-2" role="tablist" aria-label="Niveles de Python"></div>
+        </div>
+
+        <!-- Contenido en 2 columnas (PC) o apilado (Móvil) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+          <!-- Columna Izquierda: Consigna + Tablero 2D -->
+          <div class="lg:col-span-6 space-y-5">
+            <div class="cq-card p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span id="py-concept-badge" class="px-3 py-1 rounded-lg text-sm font-bold cq-badge-py"></span>
+                <span id="py-done-badge" class="hidden px-3 py-1 rounded-lg text-sm font-bold fb-success">✓ Completado</span>
+              </div>
+              <h3 id="py-level-title" class="text-2xl font-extrabold"></h3>
+              <p id="py-level-desc" class="text-base"></p>
+            </div>
+
+            <!-- Tablero 2D -->
+            <div class="cq-card p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 font-bold text-sm">
+                <span>💎 Gemas: <span id="py-gems-counter">0 / 0</span></span>
+                <span>👣 Pasos: <span id="py-steps-counter">0</span></span>
+              </div>
+
+              <div class="w-full overflow-x-auto flex justify-center py-2">
+                <div id="py-grid" class="grid gap-1.5 p-2 rounded-xl cq-elevated"></div>
+              </div>
+
+              <!-- Leyenda clara debajo del tablero -->
+              <div class="flex flex-wrap gap-3 pt-3 border-t-2 text-sm font-semibold" style="border-color: var(--border-subtle);">
+                <span>🧙 Héroe</span>
+                <span>🧱 Muro</span>
+                <span>🌋 Lava</span>
+                <span>💎 Gema</span>
+                <span>🌀 Portal</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Columna Derecha: Snippets + Editor + Botones + Feedback -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="cq-card p-5 space-y-4">
+              <div>
+                <p class="font-bold text-sm mb-2">Atajos rápidos (tocá para insertar en el editor):</p>
+                <div id="py-snippets" class="flex flex-wrap gap-2"></div>
+              </div>
+
+              <div>
+                <label for="py-editor" class="block font-bold text-sm mb-2">Tu código Python:</label>
+                <textarea
+                  id="py-editor"
+                  rows="9"
+                  spellcheck="false"
+                  autocapitalize="off"
+                  autocomplete="off"
+                  autocorrect="off"
+                  class="cq-editor"
+                  oninput="saveCurrentEditorCode('python')"
+                ></textarea>
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                <button id="py-run-btn" type="button" onclick="runPythonCode()" disabled class="cq-btn cq-btn-py flex-1 text-base">
+                  ▶ Ejecutar Código
+                </button>
+                <button id="py-hint-btn" type="button" onclick="requestHint('py')" class="cq-btn cq-btn-secondary">
+                  💡 Pedir Pista (0/3)
+                </button>
+                <button type="button" onclick="resetPythonLevel()" class="cq-btn cq-btn-secondary">
+                  ↺ Reiniciar
+                </button>
+              </div>
+
+              <!-- Pistas progresivas (3 niveles apilados) -->
+              <div id="py-hints-container" class="hidden space-y-3" aria-live="polite"></div>
+
+              <!-- Solución como último recurso (separada visualmente) -->
+              <div class="pt-3 border-t-2 flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border-subtle);">
+                <span class="text-sm cq-muted">¿Seguís trabado después de las pistas?</span>
+                <button type="button" onclick="toggleSolutionConfirm('py')" class="cq-btn cq-btn-secondary text-sm">
+                  🔑 Ver Solución
+                </button>
+              </div>
+
+              <!-- Confirmación en línea para mostrar solución (sin confirm()) -->
+              <div id="py-solution-confirm" class="hidden p-4 rounded-xl fb-info space-y-3">
+                <p class="font-bold">¿Seguro que querés ver la solución de este nivel?</p>
+                <p id="py-solution-hint-warning" class="hidden text-sm font-semibold"></p>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="revealSolution('py')" class="cq-btn cq-btn-py">Sí, mostrar solución</button>
+                  <button type="button" onclick="hideBox('py-solution-confirm')" class="cq-btn cq-btn-secondary">Seguir intentando</button>
+                </div>
+              </div>
+
+              <!-- Caja de Solución -->
+              <div id="py-solution-box" class="hidden p-4 rounded-xl cq-elevated space-y-2">
+                <p class="font-bold text-sm">Solución sugerida:</p>
+                <pre id="py-solution-code" class="font-mono text-sm overflow-x-auto whitespace-pre-wrap"></pre>
+              </div>
+
+              <!-- Feedback de ejecución -->
+              <div id="py-feedback" class="hidden p-4 rounded-xl font-bold whitespace-pre-wrap"></div>
+
+              <!-- Botón Siguiente Nivel (aparece al completar) -->
+              <button id="py-next-btn" type="button" onclick="goNextLevel('python')" class="hidden cq-btn cq-btn-py w-full text-lg">
+                Siguiente Nivel →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 4: CAMPAÑA SQL (SECTOR SQL)                                     -->
+    <!-- ===================================================================== -->
+    <section id="view-sql" class="hidden flex-1 p-3 sm:p-6">
+      <div class="max-w-7xl mx-auto space-y-5">
+
+        <!-- Cabecera de campaña + Selector de 8 niveles -->
+        <div class="cq-card p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="button" onclick="navigateTo('hub')" class="cq-btn cq-btn-secondary">← Campañas</button>
+              <div>
+                <h2 class="text-xl font-extrabold" style="color: var(--sql-accent);">💾 Sector SQL</h2>
+                <p id="sql-engine-status" class="text-sm font-bold cq-muted">Preparando motor SQLite...</p>
+              </div>
+            </div>
+            <button type="button" onclick="openCheatSheet('sql')" class="cq-btn cq-btn-secondary">
+              📖 Guía Rápida
+            </button>
+          </div>
+
+          <div id="sql-level-tabs" class="flex flex-wrap gap-2" role="tablist" aria-label="Niveles de SQL"></div>
+        </div>
+
+        <!-- Contenido en 2 columnas (PC) o apilado (Móvil) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+          <!-- Columna Izquierda: Consigna + Esquema de Tablas -->
+          <div class="lg:col-span-5 space-y-5">
+            <div class="cq-card p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span id="sql-concept-badge" class="px-3 py-1 rounded-lg text-sm font-bold cq-badge-sql"></span>
+                <span id="sql-done-badge" class="hidden px-3 py-1 rounded-lg text-sm font-bold fb-success">✓ Completado</span>
+              </div>
+              <h3 id="sql-level-title" class="text-2xl font-extrabold"></h3>
+              <p id="sql-level-desc" class="text-base"></p>
+            </div>
+
+            <!-- Esquema de Tablas -->
+            <div class="cq-card p-5 space-y-4">
+              <h4 class="font-extrabold text-lg" style="color: var(--sql-accent);">🗄️ Esquema de Tablas</h4>
+              <div id="sql-schema-container" class="space-y-4"></div>
+            </div>
+          </div>
+
+          <!-- Columna Derecha: Snippets + Editor SQL + Resultados -->
+          <div class="lg:col-span-7 space-y-5">
+            <div class="cq-card p-5 space-y-4">
+              <div>
+                <p class="font-bold text-sm mb-2">Atajos SQL (tocá para insertar):</p>
+                <div id="sql-snippets" class="flex flex-wrap gap-2"></div>
+              </div>
+
+              <div>
+                <label for="sql-editor" class="block font-bold text-sm mb-2">Tu consulta SQL:</label>
+                <textarea
+                  id="sql-editor"
+                  rows="6"
+                  spellcheck="false"
+                  autocapitalize="off"
+                  autocomplete="off"
+                  autocorrect="off"
+                  class="cq-editor"
+                  oninput="saveCurrentEditorCode('sql')"
+                ></textarea>
+              </div>
+
+              <div class="flex flex-wrap gap-2">
+                <button id="sql-run-btn" type="button" onclick="runSqlQuery()" disabled class="cq-btn cq-btn-sql flex-1 text-base">
+                  ▶ Ejecutar Código
+                </button>
+                <button id="sql-hint-btn" type="button" onclick="requestHint('sql')" class="cq-btn cq-btn-secondary">
+                  💡 Pedir Pista (0/3)
+                </button>
+                <button type="button" onclick="resetSqlLevel()" class="cq-btn cq-btn-secondary">
+                  ↺ Reiniciar
+                </button>
+              </div>
+
+              <!-- Pistas progresivas (3 niveles apilados) -->
+              <div id="sql-hints-container" class="hidden space-y-3" aria-live="polite"></div>
+
+              <!-- Solución como último recurso (separada visualmente) -->
+              <div class="pt-3 border-t-2 flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border-subtle);">
+                <span class="text-sm cq-muted">¿Seguís trabado después de las pistas?</span>
+                <button type="button" onclick="toggleSolutionConfirm('sql')" class="cq-btn cq-btn-secondary text-sm">
+                  🔑 Ver Solución
+                </button>
+              </div>
+
+              <!-- Confirmación en línea para mostrar solución -->
+              <div id="sql-solution-confirm" class="hidden p-4 rounded-xl fb-info space-y-3">
+                <p class="font-bold">¿Seguro que querés ver la consulta solución de este nivel?</p>
+                <p id="sql-solution-hint-warning" class="hidden text-sm font-semibold"></p>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="revealSolution('sql')" class="cq-btn cq-btn-sql">Sí, mostrar solución</button>
+                  <button type="button" onclick="hideBox('sql-solution-confirm')" class="cq-btn cq-btn-secondary">Seguir intentando</button>
+                </div>
+              </div>
+
+              <!-- Caja de Solución -->
+              <div id="sql-solution-box" class="hidden p-4 rounded-xl cq-elevated space-y-2">
+                <p class="font-bold text-sm">Solución sugerida:</p>
+                <pre id="sql-solution-code" class="font-mono text-sm overflow-x-auto whitespace-pre-wrap"></pre>
+              </div>
+
+              <!-- Feedback de validación -->
+              <div id="sql-feedback" class="hidden p-4 rounded-xl font-bold whitespace-pre-wrap"></div>
+
+              <!-- Botón Siguiente Nivel -->
+              <button id="sql-next-btn" type="button" onclick="goNextLevel('sql')" class="hidden cq-btn cq-btn-sql w-full text-lg">
+                Siguiente Nivel →
+              </button>
+            </div>
+
+            <!-- Tabla de Resultados -->
+            <div class="cq-card p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="font-extrabold text-lg" style="color: var(--sql-accent);">📊 Resultados de la Consulta</h4>
+                <span id="sql-row-count" class="text-sm font-bold cq-muted">Esperando consulta...</span>
+              </div>
+              <div id="sql-results-container" class="overflow-x-auto rounded-xl border-2 p-4 text-sm cq-muted" style="border-color: var(--border-subtle); background-color: var(--bg-input);">
+                Ejecutá una consulta para ver los registros aquí.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: GUÍA RÁPIDA DE SINTAXIS (SIN SPOILERS)                          -->
+  <!-- ======================================================================= -->
+  <div id="cheatsheet-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background-color: rgba(0, 0, 0, 0.72);" role="dialog" aria-modal="true" aria-labelledby="cheatsheet-title">
+    <div class="cq-card w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="p-4 sm:p-5 border-b-2 flex items-center justify-between gap-3" style="border-color: var(--border-subtle); background-color: var(--bg-elevated);">
+        <h3 id="cheatsheet-title" class="text-xl font-extrabold">📖 Guía Rápida</h3>
+        <button type="button" onclick="closeCheatSheet()" class="cq-btn cq-btn-secondary !px-4" aria-label="Cerrar guía rápida">
+          ✕ Cerrar
+        </button>
+      </div>
+      <div id="cheatsheet-body" class="p-5 sm:p-6 overflow-y-auto space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- Toast de notificaciones (sin alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none px-4 w-full max-w-md flex justify-center"></div>
+
+  <script>
+    // =========================================================================
+    // 1. CONFIGURACIÓN DE ACCESIBILIDAD Y ESTADO GLOBAL
+    // =========================================================================
+    const STORAGE_KEY = 'codequest_v2_data';
+    const FONT_SIZES = [16, 19, 22, 25];
+
+    const state = {
+      data: {
+        activeUser: null,
+        settings: { fontIndex: 1, theme: 'dark', fastMode: false },
+        profiles: {} // { user: { passwordHash: "...", python: [], sql: [], code: { py_1: "...", sql_1: "..." } } }
+      },
+      authMode: 'login',
+      currentView: 'login',
+      pyLevelIndex: 0,
+      sqlLevelIndex: 0,
+      pyHintsRevealed: 0,
+      sqlHintsRevealed: 0,
+      pyodide: null,
+      pyodideLoading: false,
+      isAnimatingPython: false,
+      SQL: null,
+      sqlLoading: false,
+      currentSqlDb: null
+    };
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.data = {
+            activeUser: parsed.activeUser || null,
+            settings: Object.assign({ fontIndex: 1, theme: 'dark', fastMode: false }, parsed.settings || {}),
+            profiles: parsed.profiles || {}
+          };
+        }
+      } catch (e) {
+        console.error('Error leyendo localStorage:', e);
+      }
+      applySettings();
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data));
+      } catch (e) {
+        console.error('Error guardando localStorage:', e);
+      }
+    }
+
+    function applySettings() {
+      const { fontIndex, theme, fastMode } = state.data.settings;
+      const size = FONT_SIZES[Math.max(0, Math.min(FONT_SIZES.length - 1, fontIndex))];
+      document.documentElement.style.setProperty('--base-size', `${size}px`);
+      document.documentElement.setAttribute('data-theme', theme);
+
+      document.getElementById('theme-icon').textContent = theme === 'dark' ? '☀️' : '🌙';
+      document.getElementById('theme-label').textContent = theme === 'dark' ? 'Modo Claro' : 'Modo Oscuro';
+
+      const motionBtn = document.getElementById('btn-motion-toggle');
+      motionBtn.setAttribute('aria-pressed', String(fastMode));
+      document.getElementById('motion-icon').textContent = fastMode ? '⚡' : '🐢';
+      document.getElementById('motion-label').textContent = fastMode ? 'Paso Rápido' : 'Animación: Normal';
+    }
+
+    function changeFontSize(delta) {
+      const next = Math.max(0, Math.min(FONT_SIZES.length - 1, state.data.settings.fontIndex + delta));
+      state.data.settings.fontIndex = next;
+      applySettings();
+      saveData();
+      showToast(`Tamaño de letra: ${FONT_SIZES[next]}px`, 'info');
+    }
+
+    function resetFontSize() {
+      state.data.settings.fontIndex = 1;
+      applySettings();
+      saveData();
+      showToast('Tamaño de letra normal (19px)', 'info');
+    }
+
+    function toggleTheme() {
+      state.data.settings.theme = state.data.settings.theme === 'dark' ? 'light' : 'dark';
+      applySettings();
+      saveData();
+    }
+
+    function toggleFastMode() {
+      state.data.settings.fastMode = !state.data.settings.fastMode;
+      applySettings();
+      saveData();
+    }
+
+    function getActiveProfile() {
+      const u = state.data.activeUser;
+      if (!u) return { python: [], sql: [], code: {} };
+      if (!state.data.profiles[u]) {
+        state.data.profiles[u] = { python: [], sql: [], code: {} };
+      }
+      if (!state.data.profiles[u].code) state.data.profiles[u].code = {};
+      return state.data.profiles[u];
+    }
+
+    function markCompleted(campaign, levelId) {
+      const prof = getActiveProfile();
+      if (!prof[campaign].includes(levelId)) {
+        prof[campaign].push(levelId);
+        saveData();
+      }
+      updateHubProgress();
+      if (campaign === 'python') renderPythonTabs();
+      if (campaign === 'sql') renderSqlTabs();
+    }
+
+    function saveCurrentEditorCode(campaign) {
+      if (!state.data.activeUser) return;
+      const prof = getActiveProfile();
+      if (campaign === 'python') {
+        const lvl = PYTHON_LEVELS[state.pyLevelIndex];
+        prof.code[`py_${lvl.id}`] = document.getElementById('py-editor').value;
+      } else {
+        const lvl = SQL_LEVELS[state.sqlLevelIndex];
+        prof.code[`sql_${lvl.id}`] = document.getElementById('sql-editor').value;
+      }
+      saveData();
+    }
+
+    // =========================================================================
+    // 2. CAMPAÑA 1: REINO DE PYTHON (8 NIVELES CON PISTAS PROGRESIVAS)
+    // =========================================================================
+    const PYTHON_LEVELS = [
+      {
+        id: 1,
+        title: 'Nivel 1: Primeros Pasos',
+        concept: 'Secuencia',
+        description: 'Llevá a tu héroe hasta el portal 🌀. Avanzá 3 pasos a la derecha y 1 paso hacia abajo.',
+        hints: [
+          { label: 'Lógica', text: 'En Python las instrucciones se ejecutan una debajo de la otra, en orden. Contá cuántas casillas hay a la derecha hasta quedar arriba del portal y cuántas hacia abajo.' },
+          { label: 'Sintaxis', text: 'Usá los comandos mover_derecha() y mover_abajo(). Cada comando va en su propia línea y termina con paréntesis ().' },
+          { label: 'Estructura', text: 'Completá las líneas que faltan:\nmover_derecha()\nmover_derecha()\n___()\n___()' }
+        ],
+        starterCode: '# Avanzá 3 pasos a la derecha y 1 abajo\nmover_derecha()\n',
+        solution: 'mover_derecha()\nmover_derecha()\nmover_derecha()\nmover_abajo()',
+        snippets: ['mover_derecha()\n', 'mover_abajo()\n', 'mover_izquierda()\n', 'mover_arriba()\n'],
+        grid: [
+          '######',
+          '#H...#',
+          '####P#',
+          '######'
+        ]
+      },
+      {
+        id: 2,
+        title: 'Nivel 2: La Gema del Sendero',
+        concept: 'Acciones',
+        description: 'Caminá por el sendero, agarrá las 2 gemas 💎 usando recoger() cuando estés parado sobre cada una, y entrá al portal 🌀.',
+        hints: [
+          { label: 'Lógica', text: 'Primero tenés que pararte encima de la gema para poder juntarla. Avanzá hasta la primera, juntala, avanzá a la segunda, juntala y después entrá al portal.' },
+          { label: 'Sintaxis', text: 'Combiná mover_derecha() con recoger() exactamente en los pasos donde el héroe pisa una gema 💎.' },
+          { label: 'Estructura', text: 'Seguí este orden:\nmover_derecha()\nmover_derecha()\n___()  # primera gema\nmover_derecha()\n___()  # segunda gema\n___()  # al portal' }
+        ],
+        starterCode: '# Recolectá las 2 gemas y llegá al portal\nmover_derecha()\n',
+        solution: 'mover_derecha()\nmover_derecha()\nrecoger()\nmover_derecha()\nrecoger()\nmover_derecha()',
+        snippets: ['mover_derecha()\n', 'recoger()\n'],
+        grid: [
+          '#######',
+          '#H.GGP#',
+          '#######'
+        ]
+      },
+      {
+        id: 3,
+        title: 'Nivel 3: El Puente de Lava',
+        concept: 'Bucle for',
+        description: 'Cruzá el puente de 5 casillas sobre la lava 🌋 usando un bucle for: for i in range(5): con mover_derecha() adentro (dejando 4 espacios de sangría).',
+        hints: [
+          { label: 'Lógica', text: 'En lugar de repetir la misma línea 5 veces a mano, un bucle te permite escribir la orden una sola vez y decirle a Python cuántas veces repetirla.' },
+          { label: 'Sintaxis', text: 'Un bucle se escribe `for i in range(N):` con dos puntos al final. Todo lo que quieras repetir va en la línea siguiente con 4 espacios adelante.' },
+          { label: 'Estructura', text: 'Completá el número y el comando:\nfor i in range(___):\n    ___()' }
+        ],
+        starterCode: '# Usá un bucle for para cruzar el puente\nfor i in range(5):\n    \n',
+        solution: 'for i in range(5):\n    mover_derecha()',
+        requirePattern: /\bfor\b/,
+        requireMsg: '¡Llegaste al portal! Pero este nivel pide usar un bucle `for` (por ejemplo: for i in range(5):).',
+        snippets: ['for i in range(5):\n    ', 'mover_derecha()\n', '    '],
+        grid: [
+          'LLLLLLL',
+          'H....PL',
+          'LLLLLLL'
+        ]
+      },
+      {
+        id: 4,
+        title: 'Nivel 4: La Escalera de Rubíes',
+        concept: 'for con múltiples pasos',
+        description: 'Bajá la escalera repitiendo 3 veces: mover a la derecha, mover abajo y recoger() la gema. Al terminar el bucle, movete una vez a la derecha para entrar al portal.',
+        hints: [
+          { label: 'Lógica', text: 'Buscá el patrón que se repite en cada escalón: derecha, abajo y juntar gema. Eso ocurre 3 veces. El último paso al portal queda afuera del bucle.' },
+          { label: 'Sintaxis', text: 'Poné los 3 comandos con 4 espacios dentro de `for i in range(3):`. El último `mover_derecha()` va pegado al margen izquierdo (sin espacios).' },
+          { label: 'Estructura', text: 'Completá los huecos:\nfor i in range(___):\n    mover_derecha()\n    ___()\n    ___()\nmover_derecha()' }
+        ],
+        starterCode: '# Repetí 3 veces el patrón de la escalera\nfor i in range(3):\n    \n',
+        solution: 'for i in range(3):\n    mover_derecha()\n    mover_abajo()\n    recoger()\nmover_derecha()',
+        requirePattern: /\bfor\b/,
+        requireMsg: 'Recordá usar un bucle `for` para repetir los pasos de la escalera.',
+        snippets: ['for i in range(3):\n    ', 'mover_derecha()\n', 'mover_abajo()\n', 'recoger()\n', '    '],
+        grid: [
+          '#######',
+          '#H.####',
+          '##G.###',
+          '###G.##',
+          '####GP#',
+          '#######'
+        ]
+      },
+      {
+        id: 5,
+        title: 'Nivel 5: Variables Mágicas',
+        concept: 'Variables + range',
+        description: 'Creá una variable llamada pasos = 4 y usala dentro de for i in range(pasos): para llegar a la gema. Luego usá recoger() y movete 1 paso más a la derecha hacia el portal.',
+        hints: [
+          { label: 'Lógica', text: 'Una variable guarda un número con un nombre fácil de recordar. Guardá el 4 en `pasos`, usalo para repetir el movimiento hasta la gema, y después juntala y entrá al portal.' },
+          { label: 'Sintaxis', text: 'Creá `pasos = 4` y pasá el nombre de la variable directo a `range(pasos)` sin comillas.' },
+          { label: 'Estructura', text: 'Completá el esqueleto:\npasos = ___\nfor i in range(___):\n    mover_derecha()\n___()\n___()' }
+        ],
+        starterCode: '# Definí la variable pasos y usala en range()\npasos = 4\n',
+        solution: 'pasos = 4\nfor i in range(pasos):\n    mover_derecha()\nrecoger()\nmover_derecha()',
+        requirePattern: /pasos\s*=/,
+        requireMsg: 'Recordá definir y usar la variable `pasos = 4` en tu código.',
+        snippets: ['pasos = 4\n', 'for i in range(pasos):\n    ', 'mover_derecha()\n', 'recoger()\n', '    '],
+        grid: [
+          '########',
+          '#H...GP#',
+          '########'
+        ]
+      },
+      {
+        id: 6,
+        title: 'Nivel 6: El Camino Minado',
+        concept: 'Condicional if',
+        description: 'El corredor tiene 6 pasos, pero solo algunas casillas tienen gemas. Usá for i in range(6): para avanzar y un condicional if hay_gema(): para recoger solo cuando haya una gema.',
+        hints: [
+          { label: 'Lógica', text: 'En cada paso del corredor, primero avanzás una casilla y después le preguntás al héroe si está parado sobre una gema para decidir si recogerla.' },
+          { label: 'Sintaxis', text: 'Dentro del `for`, escribí `if hay_gema():` (con 4 espacios) y debajo `recoger()` con 8 espacios de sangría.' },
+          { label: 'Estructura', text: 'Completá los espacios:\nfor i in range(6):\n    mover_derecha()\n    if ___():\n        ___()' }
+        ],
+        starterCode: '# Avanzá 6 veces y recogé solo si hay gema\nfor i in range(6):\n    mover_derecha()\n    \n',
+        solution: 'for i in range(6):\n    mover_derecha()\n    if hay_gema():\n        recoger()',
+        requirePattern: /\bif\b/,
+        requireMsg: 'Recordá usar un condicional `if hay_gema():` para resolver este nivel.',
+        snippets: ['for i in range(6):\n    ', 'if hay_gema():\n        ', 'mover_derecha()\n', 'recoger()\n', '    '],
+        grid: [
+          '#########',
+          '#H.G.GGP#',
+          '#########'
+        ]
+      },
+      {
+        id: 7,
+        title: 'Nivel 7: Esquivando la Lava',
+        concept: 'while + if/else',
+        description: 'Usá while not en_portal(): para avanzar hasta llegar al portal. Si hay lava o muro a la derecha (hay_lava_derecha() or hay_muro_derecha()), bajá; si no, movete a la derecha.',
+        hints: [
+          { label: 'Lógica', text: 'Mientras no hayas llegado al portal, fijate qué tenés a la derecha: si el camino está bloqueado por lava o un muro, bajá; en caso contrario, avanzá a la derecha.' },
+          { label: 'Sintaxis', text: 'Usá `while not en_portal():` y adentro combiná `if hay_lava_derecha() or hay_muro_derecha():` con un bloque `else:`.' },
+          { label: 'Estructura', text: 'Completá las acciones:\nwhile not en_portal():\n    if hay_lava_derecha() or hay_muro_derecha():\n        ___()\n    else:\n        ___()' }
+        ],
+        starterCode: '# Avanzá hasta llegar al portal esquivando la lava\nwhile not en_portal():\n    \n',
+        solution: 'while not en_portal():\n    if hay_lava_derecha() or hay_muro_derecha():\n        mover_abajo()\n    else:\n        mover_derecha()',
+        requirePattern: /\bwhile\b/,
+        requireMsg: 'Este nivel requiere usar un bucle `while not en_portal():`.',
+        snippets: ['while not en_portal():\n    ', 'if hay_lava_derecha() or hay_muro_derecha():\n        ', 'else:\n        ', 'mover_abajo()\n', 'mover_derecha()\n'],
+        grid: [
+          '#######',
+          '#H.L###',
+          '##..L##',
+          '###..P#',
+          '#######'
+        ]
+      },
+      {
+        id: 8,
+        title: 'Nivel 8: La Forja de Hechizos',
+        concept: 'Funciones def',
+        description: 'Creá una función llamada def recolectar_tramo(): que mueva 2 veces a la derecha, use recoger() y mueva 1 vez hacia abajo. Después llamá a esa función 3 veces para llegar al portal final.',
+        hints: [
+          { label: 'Lógica', text: 'Una función te permite empaquetar una secuencia de pasos bajo un nombre propio. Definí primero qué hace `recolectar_tramo` y después ejecutala 3 veces.' },
+          { label: 'Sintaxis', text: 'Escribí `def recolectar_tramo():` con los 4 comandos adentro (4 espacios). Abajo, sin sangría, llamala con `recolectar_tramo()` 3 veces o con un `for i in range(3):`.' },
+          { label: 'Estructura', text: 'Completá el cuerpo y las llamadas:\ndef recolectar_tramo():\n    mover_derecha()\n    ___()\n    ___()\n    mover_abajo()\n\nfor i in range(___):\n    ___()' }
+        ],
+        starterCode: '# Definí tu función y llamala 3 veces\ndef recolectar_tramo():\n    \n',
+        solution: 'def recolectar_tramo():\n    mover_derecha()\n    mover_derecha()\n    recoger()\n    mover_abajo()\n\nfor i in range(3):\n    recolectar_tramo()',
+        requirePattern: /\bdef\s+recolectar_tramo\b/,
+        requireMsg: 'Recordá definir la función `def recolectar_tramo():` y llamarla.',
+        snippets: ['def recolectar_tramo():\n    ', 'recolectar_tramo()\n', 'mover_derecha()\n', 'mover_abajo()\n', 'recoger()\n', 'for i in range(3):\n    '],
+        grid: [
+          '#########',
+          '#H.G#####',
+          '###..G###',
+          '#####..G#',
+          '#######P#',
+          '#########'
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. CAMPAÑA 2: SECTOR SQL (8 NIVELES)
+    // =========================================================================
+    const SQL_BASE_SETUP = `
+      CREATE TABLE agentes (
+        id INTEGER PRIMARY KEY,
+        alias TEXT,
+        sector TEXT,
+        nivel INTEGER,
+        activo INTEGER
+      );
+      INSERT INTO agentes VALUES
+        (1, 'Vortex', 'Norte', 9, 1),
+        (2, 'Kira-9', 'Sur', 7, 1),
+        (3, 'Nyx', 'Norte', 8, 1),
+        (4, 'Cipher', 'Centro', 5, 0),
+        (5, 'ZeroCool', 'Norte', 4, 1),
+        (6, 'Echo', 'Sur', 6, 1);
+
+      CREATE TABLE misiones (
+        id INTEGER PRIMARY KEY,
+        titulo TEXT,
+        agente_id INTEGER,
+        estado TEXT,
+        recompensa INTEGER
+      );
+      INSERT INTO misiones VALUES
+        (101, 'Rescate de Nodo', 1, 'Activa', 800),
+        (102, 'Escaneo Nocturno', 2, 'Activa', 350),
+        (103, 'Bloqueo Firewall', 3, 'Activa', 650),
+        (104, 'Copia de Claves', 4, 'Cerrada', 900),
+        (105, 'Rastreo Satelital', 1, 'Activa', 500);
+
+      CREATE TABLE dispositivos (
+        id INTEGER PRIMARY KEY,
+        nombre TEXT,
+        tipo TEXT,
+        seguridad TEXT
+      );
+      INSERT INTO dispositivos VALUES
+        (1, 'CyberDeck-X', 'Terminal', 'Alta'),
+        (2, 'NetScanner', 'Sensor', 'Media'),
+        (3, 'CyberLink-Pro', 'Router', 'Alta'),
+        (4, 'DataVault', 'Servidor', 'Crítica'),
+        (5, 'CyberWatch', 'Dron', 'Baja');
+    `;
+
+    const SQL_SCHEMAS = {
+      agentes: {
+        table: 'agentes',
+        columns: [
+          { name: 'id', type: 'INTEGER' },
+          { name: 'alias', type: 'TEXT' },
+          { name: 'sector', type: 'TEXT' },
+          { name: 'nivel', type: 'INTEGER' },
+          { name: 'activo', type: 'INTEGER' }
+        ]
+      },
+      misiones: {
+        table: 'misiones',
+        columns: [
+          { name: 'id', type: 'INTEGER' },
+          { name: 'titulo', type: 'TEXT' },
+          { name: 'agente_id', type: 'INTEGER' },
+          { name: 'estado', type: 'TEXT' },
+          { name: 'recompensa', type: 'INTEGER' }
+        ]
+      },
+      dispositivos: {
+        table: 'dispositivos',
+        columns: [
+          { name: 'id', type: 'INTEGER' },
+          { name: 'nombre', type: 'TEXT' },
+          { name: 'tipo', type: 'TEXT' },
+          { name: 'seguridad', type: 'TEXT' }
+        ]
+      }
+    };
+
+    const SQL_LEVELS = [
+      {
+        id: 1,
+        title: 'Nivel 1: Acceso a la Terminal',
+        concept: 'SELECT *',
+        description: 'Listá todas las columnas y filas de la tabla agentes.',
+        hints: [
+          { label: 'Lógica', text: 'Necesitás pedirle a la base de datos absolutamente toda la información guardada dentro de una tabla.' },
+          { label: 'Sintaxis', text: 'En SQL, `SELECT *` significa "seleccionar todas las columnas", y `FROM nombre_tabla` indica de qué tabla leer.' },
+          { label: 'Estructura', text: 'Completá el nombre de la tabla:\nSELECT * FROM ___;' }
+        ],
+        starterCode: 'SELECT ',
+        solution: 'SELECT * FROM agentes;',
+        tables: ['agentes'],
+        snippets: ['SELECT ', '* ', 'FROM ', 'agentes;']
+      },
+      {
+        id: 2,
+        title: 'Nivel 2: Datos Precisos',
+        concept: 'SELECT columnas',
+        description: 'Mostrá únicamente las columnas alias y nivel de la tabla agentes.',
+        hints: [
+          { label: 'Lógica', text: 'En vez de traer todas las columnas con *, esta vez tenés que pedir solo dos columnas específicas.' },
+          { label: 'Sintaxis', text: 'Escribí los nombres de las columnas después de `SELECT`, separados por una coma.' },
+          { label: 'Estructura', text: 'Completá las columnas:\nSELECT ___, ___ FROM agentes;' }
+        ],
+        starterCode: 'SELECT ',
+        solution: 'SELECT alias, nivel FROM agentes;',
+        tables: ['agentes'],
+        snippets: ['SELECT ', 'alias, ', 'nivel ', 'FROM ', 'agentes;']
+      },
+      {
+        id: 3,
+        title: 'Nivel 3: Filtro de Sector',
+        concept: 'WHERE',
+        description: "Mostrá todas las columnas de los agentes que pertenecen al sector 'Norte'.",
+        hints: [
+          { label: 'Lógica', text: 'Querés todas las columnas de la tabla `agentes`, pero filtrando únicamente las filas donde el sector sea Norte.' },
+          { label: 'Sintaxis', text: 'Agregá la cláusula `WHERE columna = \'valor\'`. En SQL, los textos siempre van entre comillas simples.' },
+          { label: 'Estructura', text: "Completá la condición:\nSELECT * FROM agentes\nWHERE ___ = '___';" }
+        ],
+        starterCode: 'SELECT * FROM agentes\nWHERE ',
+        solution: "SELECT * FROM agentes WHERE sector = 'Norte';",
+        tables: ['agentes'],
+        snippets: ['SELECT * FROM agentes ', 'WHERE ', "sector = 'Norte';"]
+      },
+      {
+        id: 4,
+        title: 'Nivel 4: Misiones Críticas',
+        concept: 'AND',
+        description: "Mostrá el titulo y la recompensa de la tabla misiones donde el estado sea 'Activa' Y la recompensa sea mayor o igual a 500.",
+        hints: [
+          { label: 'Lógica', text: 'Tenés que combinar dos condiciones que deben cumplirse al mismo tiempo: una de texto (estado) y otra numérica (recompensa).' },
+          { label: 'Sintaxis', text: 'Usá `AND` para unir dos condiciones dentro del `WHERE`. Para "mayor o igual" se usa el operador `>=` (y los números van sin comillas).' },
+          { label: 'Estructura', text: "Completá los valores:\nSELECT titulo, recompensa\nFROM misiones\nWHERE estado = '___' AND recompensa >= ___;" }
+        ],
+        starterCode: 'SELECT titulo, recompensa\nFROM misiones\nWHERE ',
+        solution: "SELECT titulo, recompensa FROM misiones WHERE estado = 'Activa' AND recompensa >= 500;",
+        tables: ['misiones'],
+        snippets: ['SELECT titulo, recompensa ', 'FROM misiones ', 'WHERE ', "estado = 'Activa' ", 'AND ', 'recompensa >= 500;']
+      },
+      {
+        id: 5,
+        title: 'Nivel 5: Top Agentes',
+        concept: 'ORDER BY y LIMIT',
+        description: 'Mostrá alias y nivel de los agentes, ordenados por nivel de mayor a menor (DESC), mostrando solo los primeros 3 (LIMIT 3).',
+        hints: [
+          { label: 'Lógica', text: 'Primero ordenás todos los agentes poniendo los niveles más altos arriba, y después recortás el resultado para quedarte solo con el top 3.' },
+          { label: 'Sintaxis', text: 'Usá `ORDER BY columna DESC` para ordenar de mayor a menor, seguido de `LIMIT N` al final de la consulta.' },
+          { label: 'Estructura', text: 'Completá la columna y el límite:\nSELECT alias, nivel\nFROM agentes\nORDER BY ___ DESC\nLIMIT ___;' }
+        ],
+        starterCode: 'SELECT alias, nivel\nFROM agentes\n',
+        solution: 'SELECT alias, nivel FROM agentes ORDER BY nivel DESC LIMIT 3;',
+        tables: ['agentes'],
+        snippets: ['ORDER BY ', 'nivel ', 'DESC ', 'LIMIT 3;']
+      },
+      {
+        id: 6,
+        title: 'Nivel 6: Rastreo de Dispositivos',
+        concept: 'LIKE',
+        description: "Mostrá todas las columnas de la tabla dispositivos cuyo nombre empiece con 'Cyber'.",
+        hints: [
+          { label: 'Lógica', text: 'No buscás un nombre exacto, sino un patrón: cualquier dispositivo cuyo nombre arranque con la palabra Cyber.' },
+          { label: 'Sintaxis', text: "Usá `LIKE` en lugar de `=`. El comodín `%` representa cualquier cantidad de caracteres después del texto." },
+          { label: 'Estructura', text: "Completá el patrón:\nSELECT * FROM dispositivos\nWHERE nombre LIKE '___%';" }
+        ],
+        starterCode: 'SELECT * FROM dispositivos\nWHERE ',
+        solution: "SELECT * FROM dispositivos WHERE nombre LIKE 'Cyber%';",
+        tables: ['dispositivos'],
+        snippets: ['WHERE ', 'nombre ', 'LIKE ', "'Cyber%';"]
+      },
+      {
+        id: 7,
+        title: 'Nivel 7: Reporte por Sector',
+        concept: 'GROUP BY y COUNT',
+        description: 'Contá cuántos agentes hay en cada sector. Mostrá la columna sector y el conteo con COUNT(*) agrupado por sector.',
+        hints: [
+          { label: 'Lógica', text: 'Querés juntar las filas que comparten el mismo sector en un solo grupo y contar cuántos registros cayeron en cada uno.' },
+          { label: 'Sintaxis', text: 'Usá `COUNT(*)` en el `SELECT` y agregá `GROUP BY columna` al final para agrupar los resultados.' },
+          { label: 'Estructura', text: 'Completá la columna de agrupación:\nSELECT sector, COUNT(*) AS total\nFROM agentes\nGROUP BY ___;' }
+        ],
+        starterCode: 'SELECT sector, COUNT(*) AS total\nFROM agentes\n',
+        solution: 'SELECT sector, COUNT(*) AS total FROM agentes GROUP BY sector;',
+        ignoreColumnNames: true,
+        tables: ['agentes'],
+        snippets: ['SELECT sector, COUNT(*) AS total ', 'FROM agentes ', 'GROUP BY ', 'sector;']
+      },
+      {
+        id: 8,
+        title: 'Nivel 8: Cruce de Archivos',
+        concept: 'INNER JOIN',
+        description: 'Uní las tablas agentes y misiones (agentes.id = misiones.agente_id) para mostrar agentes.alias y misiones.titulo de todas las misiones asignadas.',
+        hints: [
+          { label: 'Lógica', text: 'El nombre del agente está en `agentes` y el título de la misión está en `misiones`. Tenés que cruzarlas usando la columna que las relaciona.' },
+          { label: 'Sintaxis', text: 'Después de `INNER JOIN tabla2`, agregá `ON tabla1.columna = tabla2.columna` indicando cómo coinciden las filas.' },
+          { label: 'Estructura', text: 'Completá la condición ON:\nSELECT agentes.alias, misiones.titulo\nFROM agentes\nINNER JOIN misiones ON ___ = ___;' }
+        ],
+        starterCode: 'SELECT agentes.alias, misiones.titulo\nFROM agentes\nINNER JOIN misiones ',
+        solution: 'SELECT agentes.alias, misiones.titulo FROM agentes INNER JOIN misiones ON agentes.id = misiones.agente_id;',
+        tables: ['agentes', 'misiones'],
+        snippets: ['INNER JOIN ', 'misiones ', 'ON ', 'agentes.id = misiones.agente_id;']
+      }
+    ];
+
+    // =========================================================================
+    // 4. NAVEGACIÓN, PERFILES, TOASTS Y EXPORT/IMPORT
+    // =========================================================================
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-container');
+      const cls = type === 'success' ? 'fb-success' : type === 'error' ? 'fb-error' : 'fb-info';
+      box.innerHTML = `<div class="px-5 py-3 rounded-xl font-bold shadow-xl pointer-events-auto ${cls}">${escapeHtml(msg)}</div>`;
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { box.innerHTML = ''; }, 3200);
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function handleLogoClick() {
+      if (state.data.activeUser) navigateTo('hub');
+      else navigateTo('login');
+    }
+
+    function navigateTo(view) {
+      state.currentView = view;
+      ['login', 'hub', 'python', 'sql'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.add('hidden');
+      });
+      document.getElementById(`view-${view}`).classList.remove('hidden');
+
+      const userControls = document.getElementById('header-user-controls');
+      if (view === 'login') {
+        userControls.classList.add('hidden');
+        renderSavedProfiles();
+        const hasUsers = Object.keys(state.data.profiles).length > 0;
+        setAuthMode(hasUsers ? 'login' : 'register');
+      } else {
+        userControls.classList.remove('hidden');
+        document.getElementById('header-username').textContent = state.data.activeUser || '';
+      }
+
+      if (view === 'hub') updateHubProgress();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    // Hash SHA-256 determinístico en JS puro (funciona igual offline y en GitHub Pages)
+    function hashPassword(username, password) {
+      const str = `codequest_v2::${username.toLowerCase()}::${password}`;
+      const rightRotate = (v, amt) => (v >>> amt) | (v << (32 - amt));
+      const maxWord = Math.pow(2, 32);
+      let result = '';
+      const words = [];
+      const asciiBitLength = str.length * 8;
+      let hash = [], k = [];
+      let primeCounter = 0;
+      const isComposite = {};
+      for (let candidate = 2; primeCounter < 64; candidate++) {
+        if (!isComposite[candidate]) {
+          for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+          hash[primeCounter] = (Math.pow(candidate, 0.5) * maxWord) | 0;
+          k[primeCounter++] = (Math.pow(candidate, 1 / 3) * maxWord) | 0;
+        }
+      }
+      const bytes = unescape(encodeURIComponent(str)) + '\x80';
+      let padded = bytes;
+      while (padded.length % 64 - 56) padded += '\x00';
+      for (let i = 0; i < padded.length; i++) {
+        const j = padded.charCodeAt(i);
+        words[i >> 2] |= j << ((3 - i) % 4) * 8;
+      }
+      words[words.length] = ((asciiBitLength / maxWord) | 0);
+      words[words.length] = (asciiBitLength);
+      for (let j = 0; j < words.length;) {
+        const w = words.slice(j, j += 16);
+        const oldHash = hash.slice(0);
+        for (let i = 0; i < 64; i++) {
+          const w15 = w[i - 15], w2 = w[i - 2];
+          const a = hash[0], e = hash[4];
+          const temp1 = hash[7]
+            + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25))
+            + ((e & hash[5]) ^ ((~e) & hash[6]))
+            + k[i]
+            + (w[i] = (i < 16) ? w[i] : (
+              w[i - 16]
+              + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3))
+              + w[i - 7]
+              + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+            ) | 0);
+          const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22))
+            + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+          hash = [(temp1 + temp2) | 0].concat(hash);
+          hash[4] = (hash[4] + temp1) | 0;
+          hash.pop();
+        }
+        for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+      }
+      for (let i = 0; i < 8; i++) {
+        for (let j = 3; j + 1; j--) {
+          const b = (hash[i] >> (j * 8)) & 255;
+          result += ((b < 16) ? 0 : '') + b.toString(16);
+        }
+      }
+      return result;
+    }
+
+    function findExistingUsername(name) {
+      const lower = name.toLowerCase();
+      return Object.keys(state.data.profiles).find(k => k.toLowerCase() === lower) || null;
+    }
+
+    function setAuthMode(mode) {
+      state.authMode = mode;
+      const isRegister = mode === 'register';
+
+      const tabLogin = document.getElementById('tab-auth-login');
+      const tabReg = document.getElementById('tab-auth-register');
+      tabLogin.className = `cq-btn text-base ${!isRegister ? 'cq-btn-py' : 'cq-btn-secondary !border-0'}`;
+      tabReg.className = `cq-btn text-base ${isRegister ? 'cq-btn-py' : 'cq-btn-secondary !border-0'}`;
+      tabLogin.setAttribute('aria-selected', String(!isRegister));
+      tabReg.setAttribute('aria-selected', String(isRegister));
+
+      const confirmWrap = document.getElementById('password-confirm-wrapper');
+      const confirmInput = document.getElementById('password-confirm-input');
+      confirmWrap.classList.toggle('hidden', !isRegister);
+      confirmInput.required = isRegister;
+
+      document.getElementById('password-input').setAttribute('autocomplete', isRegister ? 'new-password' : 'current-password');
+      document.getElementById('login-submit-btn').textContent = isRegister ? '✨ Crear Cuenta y Entrar' : '▶ Entrar a las Campañas';
+      hideBox('login-feedback');
+    }
+
+    function togglePasswordVisibility() {
+      const pass = document.getElementById('password-input');
+      const confirmPass = document.getElementById('password-confirm-input');
+      const btn = document.getElementById('btn-toggle-pass');
+      const showing = pass.type === 'text';
+      const nextType = showing ? 'password' : 'text';
+      pass.type = nextType;
+      confirmPass.type = nextType;
+      btn.setAttribute('aria-pressed', String(!showing));
+      btn.textContent = showing ? '👁️ Ver' : '🙈 Ocultar';
+    }
+
+    function showLoginFeedback(msg, type = 'error') {
+      const el = document.getElementById('login-feedback');
+      el.className = `p-4 rounded-xl font-bold text-sm ${type === 'error' ? 'fb-error' : 'fb-info'}`;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      hideBox('login-feedback');
+
+      const userInput = document.getElementById('username-input');
+      const passInput = document.getElementById('password-input');
+      const confirmInput = document.getElementById('password-confirm-input');
+
+      const rawName = userInput.value.trim();
+      const password = passInput.value;
+      if (!rawName) return;
+
+      if (password.length < 4) {
+        showLoginFeedback('La contraseña debe tener al menos 4 caracteres.');
+        return;
+      }
+
+      const existingKey = findExistingUsername(rawName);
+
+      if (state.authMode === 'register') {
+        if (existingKey) {
+          showLoginFeedback(`El usuario "${existingKey}" ya existe. Cambiá a "Iniciar Sesión" para entrar con tu contraseña.`);
+          return;
+        }
+        if (password !== confirmInput.value) {
+          showLoginFeedback('Las contraseñas no coinciden. Revisalas e intentá de nuevo.');
+          return;
+        }
+        state.data.profiles[rawName] = {
+          passwordHash: hashPassword(rawName, password),
+          python: [],
+          sql: [],
+          code: {}
+        };
+        loginAs(rawName);
+      } else {
+        if (!existingKey) {
+          showLoginFeedback(`No encontramos el usuario "${rawName}". Tocá "Crear Cuenta" si es tu primera vez.`);
+          return;
+        }
+        const prof = state.data.profiles[existingKey];
+        const expectedHash = hashPassword(existingKey, password);
+
+        // Migración automática si existía un perfil viejo sin contraseña
+        if (!prof.passwordHash) {
+          prof.passwordHash = expectedHash;
+          saveData();
+          showToast('Contraseña guardada para tu cuenta existente.', 'info');
+          loginAs(existingKey);
+        } else if (prof.passwordHash !== expectedHash) {
+          showLoginFeedback('Contraseña incorrecta. Revisá mayúsculas o tocá "👁️ Ver" para verificar.');
+          return;
+        } else {
+          loginAs(existingKey);
+        }
+      }
+
+      userInput.value = '';
+      passInput.value = '';
+      confirmInput.value = '';
+    }
+
+    function selectSavedProfile(name) {
+      setAuthMode('login');
+      document.getElementById('username-input').value = name;
+      const passInput = document.getElementById('password-input');
+      passInput.value = '';
+      passInput.focus();
+      hideBox('login-feedback');
+    }
+
+    function loginAs(name) {
+      state.data.activeUser = name;
+      if (!state.data.profiles[name]) {
+        state.data.profiles[name] = { passwordHash: '', python: [], sql: [], code: {} };
+      }
+      saveData();
+      showToast(`¡Hola, ${name}!`, 'success');
+      navigateTo('hub');
+    }
+
+    function logoutUser() {
+      state.data.activeUser = null;
+      saveData();
+      navigateTo('login');
+    }
+
+    function renderSavedProfiles() {
+      const names = Object.keys(state.data.profiles);
+      const box = document.getElementById('saved-profiles-box');
+      const list = document.getElementById('saved-profiles-list');
+      if (names.length === 0) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+      list.innerHTML = '';
+      names.forEach(name => {
+        const p = state.data.profiles[name];
+        const total = (p.python?.length || 0) + (p.sql?.length || 0);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cq-btn cq-btn-secondary';
+        btn.onclick = () => selectSavedProfile(name);
+        btn.textContent = `🔒 ${name} (${total}/16)`;
+        list.appendChild(btn);
+      });
+    }
+
+    function updateHubProgress() {
+      const p = getActiveProfile();
+      const py = p.python.length;
+      const sq = p.sql.length;
+      document.getElementById('hub-py-count').textContent = `${py} / 8 niveles`;
+      document.getElementById('hub-py-bar').style.width = `${(py / 8) * 100}%`;
+      document.getElementById('hub-sql-count').textContent = `${sq} / 8 niveles`;
+      document.getElementById('hub-sql-bar').style.width = `${(sq / 8) * 100}%`;
+      document.getElementById('hub-total-progress').textContent = `${py + sq} / 16`;
+    }
+
+    function exportProgress() {
+      if (!state.data.activeUser) return;
+      const payload = {
+        app: 'CodeQuest',
+        version: 2,
+        username: state.data.activeUser,
+        profile: getActiveProfile(),
+        settings: state.data.settings
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `codequest-${state.data.activeUser.toLowerCase().replace(/[^a-z0-9]/g, '_')}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Progreso exportado correctamente.', 'success');
+    }
+
+    function importProgress(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed.app !== 'CodeQuest') throw new Error('Archivo no reconocido');
+          const target = state.data.activeUser || parsed.username || 'Jugador';
+          const prof = parsed.profile || parsed.progress;
+          const existingHash = state.data.profiles[target]?.passwordHash || '';
+          state.data.activeUser = target;
+          state.data.profiles[target] = {
+            passwordHash: prof.passwordHash || existingHash,
+            python: Array.isArray(prof.python) ? [...new Set(prof.python)] : [],
+            sql: Array.isArray(prof.sql) ? [...new Set(prof.sql)] : [],
+            code: prof.code || {}
+          };
+          if (parsed.settings) {
+            state.data.settings = Object.assign(state.data.settings, parsed.settings);
+            applySettings();
+          }
+          saveData();
+          updateHubProgress();
+          if (state.currentView === 'python') loadPythonLevel(state.pyLevelIndex);
+          if (state.currentView === 'sql') loadSqlLevel(state.sqlLevelIndex);
+          showToast(`Progreso importado para ${target}.`, 'success');
+        } catch (err) {
+          showToast('Error: el archivo JSON no es válido.', 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openCampaign(campaign) {
+      if (campaign === 'python') {
+        navigateTo('python');
+        loadPythonLevel(state.pyLevelIndex);
+        ensurePyodideLoaded();
+      } else {
+        navigateTo('sql');
+        loadSqlLevel(state.sqlLevelIndex);
+        ensureSqlLoaded();
+      }
+    }
+
+    function goNextLevel(campaign) {
+      if (campaign === 'python' && state.pyLevelIndex < PYTHON_LEVELS.length - 1) {
+        loadPythonLevel(state.pyLevelIndex + 1);
+      } else if (campaign === 'sql' && state.sqlLevelIndex < SQL_LEVELS.length - 1) {
+        loadSqlLevel(state.sqlLevelIndex + 1);
+      }
+    }
+
+    function insertSnippet(editorId, text) {
+      const ta = document.getElementById(editorId);
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      ta.value = ta.value.slice(0, start) + text + ta.value.slice(end);
+      ta.focus();
+      const pos = start + text.length;
+      ta.setSelectionRange(pos, pos);
+      saveCurrentEditorCode(editorId.startsWith('py') ? 'python' : 'sql');
+    }
+
+    function toggleBox(id) { document.getElementById(id).classList.toggle('hidden'); }
+    function hideBox(id) { document.getElementById(id).classList.add('hidden'); }
+
+    // =========================================================================
+    // SISTEMA DE PISTAS PROGRESIVAS (3 NIVELES) Y GUÍA RÁPIDA
+    // =========================================================================
+    function requestHint(prefix) {
+      const key = prefix === 'py' ? 'pyHintsRevealed' : 'sqlHintsRevealed';
+      if (state[key] < 3) {
+        state[key]++;
+      }
+      renderHints(prefix);
+    }
+
+    function renderHints(prefix) {
+      const key = prefix === 'py' ? 'pyHintsRevealed' : 'sqlHintsRevealed';
+      const revealed = state[key];
+      const lvl = prefix === 'py' ? PYTHON_LEVELS[state.pyLevelIndex] : SQL_LEVELS[state.sqlLevelIndex];
+      const btn = document.getElementById(`${prefix}-hint-btn`);
+      const container = document.getElementById(`${prefix}-hints-container`);
+
+      btn.textContent = revealed >= 3 ? '💡 Pistas (3/3)' : `💡 Pedir Pista (${revealed}/3)`;
+      btn.disabled = revealed >= 3;
+
+      if (revealed === 0) {
+        container.innerHTML = '';
+        container.classList.add('hidden');
+        return;
+      }
+
+      container.classList.remove('hidden');
+      container.innerHTML = '';
+      for (let i = 0; i < revealed; i++) {
+        const h = lvl.hints[i];
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-xl fb-info space-y-1.5';
+        card.innerHTML = `
+          <div class="font-extrabold text-sm">💡 Pista ${i + 1}: ${escapeHtml(h.label)}</div>
+          <div class="text-sm whitespace-pre-wrap font-medium">${escapeHtml(h.text)}</div>
+        `;
+        container.appendChild(card);
+      }
+    }
+
+    function toggleSolutionConfirm(prefix) {
+      const box = document.getElementById(`${prefix}-solution-box`);
+      if (!box.classList.contains('hidden')) {
+        box.classList.add('hidden');
+        return;
+      }
+      const confirmBox = document.getElementById(`${prefix}-solution-confirm`);
+      const warnEl = document.getElementById(`${prefix}-solution-hint-warning`);
+      const revealed = prefix === 'py' ? state.pyHintsRevealed : state.sqlHintsRevealed;
+
+      if (revealed < 3) {
+        warnEl.textContent = `Sugerencia: todavía te quedan ${3 - revealed} pista(s) por ver (${revealed}/3). Probá pedir una pista antes de mirar la solución.`;
+        warnEl.classList.remove('hidden');
+      } else {
+        warnEl.classList.add('hidden');
+      }
+      confirmBox.classList.toggle('hidden');
+    }
+
+    function revealSolution(prefix) {
+      hideBox(`${prefix}-solution-confirm`);
+      const lvl = prefix === 'py' ? PYTHON_LEVELS[state.pyLevelIndex] : SQL_LEVELS[state.sqlLevelIndex];
+      document.getElementById(`${prefix}-solution-code`).textContent = lvl.solution;
+      document.getElementById(`${prefix}-solution-box`).classList.remove('hidden');
+    }
+
+    function openCheatSheet(campaign) {
+      const modal = document.getElementById('cheatsheet-modal');
+      const title = document.getElementById('cheatsheet-title');
+      const body = document.getElementById('cheatsheet-body');
+
+      if (campaign === 'python') {
+        title.textContent = '📖 Guía Rápida — Python';
+        body.innerHTML = `
+          <div class="space-y-2">
+            <h4 class="font-extrabold text-lg" style="color: var(--py-accent);">Comandos del Héroe</h4>
+            <ul class="list-disc pl-5 space-y-1 text-sm">
+              <li><code>mover_derecha()</code>, <code>mover_izquierda()</code>, <code>mover_arriba()</code>, <code>mover_abajo()</code> — Mueven 1 casilla.</li>
+              <li><code>recoger()</code> — Junta una gema 💎 si estás parado sobre ella.</li>
+              <li>Sensores (devuelven <code>True</code> o <code>False</code>): <code>hay_gema()</code>, <code>hay_muro_derecha()</code>, <code>hay_muro_abajo()</code>, <code>hay_lava_derecha()</code>, <code>hay_lava_abajo()</code>, <code>en_portal()</code>.</li>
+            </ul>
+          </div>
+          <div class="space-y-2">
+            <h4 class="font-extrabold text-lg" style="color: var(--py-accent);">Estructuras Básicas (ejemplos genéricos)</h4>
+            <pre class="cq-elevated p-4 rounded-xl font-mono text-sm overflow-x-auto whitespace-pre-wrap"># Variable numérica
+cantidad = 3
+
+# Bucle for (repite N veces)
+for i in range(cantidad):
+    saludar()
+
+# Condicional if / else
+if esta_lloviendo():
+    abrir_paraguas()
+else:
+    caminar()
+
+# Bucle while (repite mientras se cumpla)
+while not llego_a_meta():
+    avanzar()
+
+# Función propia con def
+def saludar_doble():
+    saludar()
+    saludar()
+
+saludar_doble()</pre>
+          </div>
+        `;
+      } else {
+        title.textContent = '📖 Guía Rápida — SQL';
+        body.innerHTML = `
+          <div class="space-y-2">
+            <h4 class="font-extrabold text-lg" style="color: var(--sql-accent);">Cláusulas Principales (ejemplos genéricos)</h4>
+            <pre class="cq-elevated p-4 rounded-xl font-mono text-sm overflow-x-auto whitespace-pre-wrap">-- Ver todas las columnas de una tabla
+SELECT * FROM productos;
+
+-- Elegir columnas específicas
+SELECT nombre, precio FROM productos;
+
+-- Filtrar filas (textos entre comillas simples)
+SELECT * FROM productos
+WHERE categoria = 'Libros';
+
+-- Dos condiciones juntas (AND)
+SELECT nombre FROM productos
+WHERE categoria = 'Libros' AND precio >= 100;
+
+-- Ordenar de mayor a menor y limitar resultados
+SELECT nombre, precio FROM productos
+ORDER BY precio DESC
+LIMIT 5;
+
+-- Buscar patrones de texto (% = cualquier texto)
+SELECT * FROM productos
+WHERE nombre LIKE 'Super%';
+
+-- Agrupar y contar registros
+SELECT categoria, COUNT(*) AS cantidad
+FROM productos
+GROUP BY categoria;
+
+-- Unir dos tablas relacionadas (INNER JOIN)
+SELECT clientes.nombre, pedidos.fecha
+FROM clientes
+INNER JOIN pedidos ON clientes.id = pedidos.cliente_id;</pre>
+          </div>
+        `;
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeCheatSheet() {
+      document.getElementById('cheatsheet-modal').classList.add('hidden');
+    }
+
+    function showFeedback(prefix, msg, type) {
+      const el = document.getElementById(`${prefix}-feedback`);
+      const cls = type === 'success' ? 'fb-success' : type === 'error' ? 'fb-error' : 'fb-info';
+      el.className = `p-4 rounded-xl font-bold whitespace-pre-wrap ${cls}`;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 5. MOTOR PYTHON REAL (PYODIDE + SENSORES + TABLERO 2D)
+    // =========================================================================
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        if (document.querySelector(`script[src="${src}"]`)) return resolve();
+        const s = document.createElement('script');
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error(`No se pudo cargar ${src}`));
+        document.head.appendChild(s);
+      });
+    }
+
+    async function ensurePyodideLoaded() {
+      const statusEl = document.getElementById('py-engine-status');
+      const runBtn = document.getElementById('py-run-btn');
+      if (state.pyodide) {
+        statusEl.textContent = '✅ Python 3 listo para ejecutar';
+        runBtn.disabled = false;
+        return;
+      }
+      if (state.pyodideLoading) return;
+      state.pyodideLoading = true;
+      runBtn.disabled = true;
+      statusEl.textContent = '⏳ Cargando motor Python 3 (puede tardar unos segundos la primera vez)...';
+
+      try {
+        await loadScript('https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js');
+        state.pyodide = await window.loadPyodide({
+          indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.2/full/'
+        });
+        statusEl.textContent = '✅ Python 3 listo para ejecutar';
+        runBtn.disabled = false;
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = '❌ Error cargando Python 3. Revisá tu conexión a internet.';
+      } finally {
+        state.pyodideLoading = false;
+      }
+    }
+
+    let pyBoard = null;
+
+    function parseGrid(level) {
+      let hero = { x: 0, y: 0 };
+      const gems = new Set();
+      const rows = level.grid.length;
+      const cols = level.grid[0].length;
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          if (level.grid[y][x] === 'H') hero = { x, y };
+          if (level.grid[y][x] === 'G') gems.add(`${x},${y}`);
+        }
+      }
+      return { rows, cols, grid: level.grid, hero, gems, totalGems: gems.size, steps: 0 };
+    }
+
+    function renderPythonTabs() {
+      const container = document.getElementById('py-level-tabs');
+      const done = getActiveProfile().python;
+      container.innerHTML = '';
+      PYTHON_LEVELS.forEach((lvl, i) => {
+        const isDone = done.includes(lvl.id);
+        const isActive = i === state.pyLevelIndex;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `cq-btn !min-h-[48px] !px-3.5 text-sm ${isActive ? 'cq-btn-py' : 'cq-btn-secondary'}`;
+        btn.onclick = () => loadPythonLevel(i);
+        btn.textContent = `Nivel ${lvl.id}${isDone ? ' ✓' : ''}`;
+        container.appendChild(btn);
+      });
+    }
+
+    function loadPythonLevel(index) {
+      state.pyLevelIndex = index;
+      state.pyHintsRevealed = 0;
+      const lvl = PYTHON_LEVELS[index];
+      renderPythonTabs();
+
+      document.getElementById('py-concept-badge').textContent = `Concepto: ${lvl.concept}`;
+      document.getElementById('py-level-title').textContent = lvl.title;
+      document.getElementById('py-level-desc').textContent = lvl.description;
+      renderHints('py');
+      hideBox('py-solution-confirm');
+      hideBox('py-solution-box');
+      hideBox('py-feedback');
+      hideBox('py-next-btn');
+
+      const isDone = getActiveProfile().python.includes(lvl.id);
+      document.getElementById('py-done-badge').classList.toggle('hidden', !isDone);
+
+      // Cargar código guardado o starterCode
+      const saved = getActiveProfile().code[`py_${lvl.id}`];
+      document.getElementById('py-editor').value = saved !== undefined ? saved : lvl.starterCode;
+
+      // Renderizar snippets del nivel
+      const snipContainer = document.getElementById('py-snippets');
+      snipContainer.innerHTML = '';
+      lvl.snippets.forEach(sn => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cq-snippet';
+        b.textContent = sn === '    ' ? 'Tab (4 esp.)' : sn.trim();
+        b.onclick = () => insertSnippet('py-editor', sn);
+        snipContainer.appendChild(b);
+      });
+
+      pyBoard = parseGrid(lvl);
+      renderPythonGrid();
+    }
+
+    function resetPythonLevel() {
+      const lvl = PYTHON_LEVELS[state.pyLevelIndex];
+      document.getElementById('py-editor').value = lvl.starterCode;
+      saveCurrentEditorCode('python');
+      pyBoard = parseGrid(lvl);
+      renderPythonGrid();
+      hideBox('py-feedback');
+      hideBox('py-next-btn');
+    }
+
+    function renderPythonGrid() {
+      const el = document.getElementById('py-grid');
+      const { rows, cols, grid, hero, gems, totalGems, steps } = pyBoard;
+      document.getElementById('py-gems-counter').textContent = `${totalGems - gems.size} / ${totalGems}`;
+      document.getElementById('py-steps-counter').textContent = steps;
+
+      el.style.gridTemplateColumns = `repeat(${cols}, minmax(44px, 58px))`;
+      el.innerHTML = '';
+
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const ch = grid[y][x];
+          const cell = document.createElement('div');
+          cell.className = 'py-tile';
+          if (ch === '#') {
+            cell.classList.add('py-tile-wall');
+            cell.textContent = '🧱';
+          } else if (ch === 'L') {
+            cell.classList.add('py-tile-lava');
+            cell.textContent = '🌋';
+          } else {
+            cell.classList.add('py-tile-floor');
+            if (ch === 'P') cell.textContent = '🌀';
+            else if (gems.has(`${x},${y}`)) cell.textContent = '💎';
+          }
+
+          if (hero.x === x && hero.y === y) {
+            const h = document.createElement('div');
+            h.className = 'absolute inset-0 flex items-center justify-center rounded-lg';
+            h.style.backgroundColor = 'rgba(245, 158, 11, 0.25)';
+            h.style.border = '3px solid var(--py-accent)';
+            h.textContent = '🧙';
+            cell.appendChild(h);
+          }
+          el.appendChild(cell);
+        }
+      }
+    }
+
+    async function runPythonCode() {
+      if (!state.pyodide || state.isAnimatingPython) return;
+      const lvl = PYTHON_LEVELS[state.pyLevelIndex];
+      const userCode = document.getElementById('py-editor').value;
+
+      pyBoard = parseGrid(lvl);
+      renderPythonGrid();
+      hideBox('py-feedback');
+      hideBox('py-next-btn');
+
+      state.isAnimatingPython = true;
+      const runBtn = document.getElementById('py-run-btn');
+      runBtn.disabled = true;
+
+      // Simulador en Python con sensores reales y límite de 120 acciones
+      const gridJson = JSON.stringify(lvl.grid);
+      const preamble = `
+import json
+_grid = json.loads(${JSON.stringify(gridJson)})
+_rows = len(_grid)
+_cols = len(_grid[0])
+_hx, _hy = 0, 0
+_gems = set()
+for _y in range(_rows):
+    for _x in range(_cols):
+        if _grid[_y][_x] == 'H':
+            _hx, _hy = _x, _y
+        elif _grid[_y][_x] == 'G':
+            _gems.add((_x, _y))
+
+_actions = []
+
+def _check_limit():
+    if len(_actions) >= 60:
+        raise RuntimeError("Se superó el límite de 60 acciones. Revisá si creaste un bucle infinito.")
+
+def _move(dx, dy, name):
+    global _hx, _hy
+    _check_limit()
+    _actions.append(name)
+    nx, ny = _hx + dx, _hy + dy
+    if 0 <= ny < _rows and 0 <= nx < _cols and _grid[ny][nx] != '#':
+        _hx, _hy = nx, ny
+
+def mover_derecha(): _move(1, 0, 'right')
+def mover_izquierda(): _move(-1, 0, 'left')
+def mover_arriba(): _move(0, -1, 'up')
+def mover_abajo(): _move(0, 1, 'down')
+
+def recoger():
+    _check_limit()
+    _actions.append('pick')
+    if (_hx, _hy) in _gems:
+        _gems.remove((_hx, _hy))
+
+def hay_gema():
+    return (_hx, _hy) in _gems
+
+def hay_muro_derecha():
+    nx = _hx + 1
+    return nx >= _cols or _grid[_hy][nx] == '#'
+
+def hay_muro_abajo():
+    ny = _hy + 1
+    return ny >= _rows or _grid[ny][_hx] == '#'
+
+def hay_lava_derecha():
+    nx = _hx + 1
+    return 0 <= nx < _cols and _grid[_hy][nx] == 'L'
+
+def hay_lava_abajo():
+    ny = _hy + 1
+    return 0 <= ny < _rows and _grid[ny][_hx] == 'L'
+
+def en_portal():
+    return _grid[_hy][_hx] == 'P'
+`;
+
+      try {
+        await state.pyodide.runPythonAsync(preamble + '\n' + userCode);
+        const proxy = state.pyodide.globals.get('_actions');
+        const actions = proxy.toJs();
+        proxy.destroy();
+
+        if (actions.length === 0) {
+          showFeedback('py', 'Tu código se ejecutó sin errores, pero el héroe no realizó ninguna acción.', 'info');
+          return;
+        }
+        await animatePython(actions, lvl, userCode);
+      } catch (err) {
+        const lines = String(err.message || err).trim().split('\n');
+        const shortErr = lines.slice(-2).join('\n');
+        showFeedback('py', `❌ Error en tu código Python:\n${shortErr}`, 'error');
+      } finally {
+        state.isAnimatingPython = false;
+        runBtn.disabled = false;
+      }
+    }
+
+    async function animatePython(actions, lvl, userCode) {
+      const delay = state.data.settings.fastMode ? 40 : 240;
+      const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+      for (const act of actions) {
+        if (delay > 0) await sleep(delay);
+
+        if (act === 'pick') {
+          const key = `${pyBoard.hero.x},${pyBoard.hero.y}`;
+          if (pyBoard.gems.has(key)) {
+            pyBoard.gems.delete(key);
+          }
+          renderPythonGrid();
+          continue;
+        }
+
+        let nx = pyBoard.hero.x;
+        let ny = pyBoard.hero.y;
+        if (act === 'right') nx++;
+        if (act === 'left') nx--;
+        if (act === 'up') ny--;
+        if (act === 'down') ny++;
+
+        if (ny < 0 || ny >= pyBoard.rows || nx < 0 || nx >= pyBoard.cols || pyBoard.grid[ny][nx] === '#') {
+          showFeedback('py', '🧱 ¡Chocaste contra un muro! Revisá la dirección o la cantidad de pasos.', 'error');
+          return;
+        }
+
+        pyBoard.hero.x = nx;
+        pyBoard.hero.y = ny;
+        pyBoard.steps++;
+        renderPythonGrid();
+
+        const tile = pyBoard.grid[ny][nx];
+        if (tile === 'L') {
+          showFeedback('py', '🌋 ¡Caíste en la lava! Intentá esquivar las casillas rojas.', 'error');
+          return;
+        }
+
+        if (tile === 'P') {
+          if (pyBoard.gems.size > 0) {
+            showFeedback('py', '💎 Llegaste al portal, pero te faltó recoger alguna gema usando recoger().', 'error');
+            return;
+          }
+          if (lvl.requirePattern) {
+            const clean = userCode.replace(/#.*/g, '');
+            if (!lvl.requirePattern.test(clean)) {
+              showFeedback('py', lvl.requireMsg, 'error');
+              return;
+            }
+          }
+          markCompleted('python', lvl.id);
+          document.getElementById('py-done-badge').classList.remove('hidden');
+          showFeedback('py', `🏆 ¡Excelente! Completaste ${lvl.title} en ${pyBoard.steps} pasos.`, 'success');
+          if (state.pyLevelIndex < PYTHON_LEVELS.length - 1) {
+            document.getElementById('py-next-btn').classList.remove('hidden');
+          }
+          return;
+        }
+      }
+
+      showFeedback('py', 'El héroe terminó sus movimientos pero todavía no llegó al portal 🌀.', 'info');
+    }
+
+    // =========================================================================
+    // 6. MOTOR SQL REAL (SQL.JS / SQLITE WASM)
+    // =========================================================================
+    async function ensureSqlLoaded() {
+      const statusEl = document.getElementById('sql-engine-status');
+      const runBtn = document.getElementById('sql-run-btn');
+      if (state.SQL) {
+        statusEl.textContent = '✅ SQLite listo para ejecutar';
+        runBtn.disabled = false;
+        return;
+      }
+      if (state.sqlLoading) return;
+      state.sqlLoading = true;
+      runBtn.disabled = true;
+      statusEl.textContent = '⏳ Cargando motor SQLite...';
+
+      try {
+        await loadScript('https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js');
+        state.SQL = await window.initSqlJs({
+          locateFile: (file) => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${file}`
+        });
+        statusEl.textContent = '✅ SQLite listo para ejecutar';
+        runBtn.disabled = false;
+      } catch (err) {
+        console.error(err);
+        statusEl.textContent = '❌ Error cargando SQLite. Revisá tu conexión a internet.';
+      } finally {
+        state.sqlLoading = false;
+      }
+    }
+
+    function renderSqlTabs() {
+      const container = document.getElementById('sql-level-tabs');
+      const done = getActiveProfile().sql;
+      container.innerHTML = '';
+      SQL_LEVELS.forEach((lvl, i) => {
+        const isDone = done.includes(lvl.id);
+        const isActive = i === state.sqlLevelIndex;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `cq-btn !min-h-[48px] !px-3.5 text-sm ${isActive ? 'cq-btn-sql' : 'cq-btn-secondary'}`;
+        btn.onclick = () => loadSqlLevel(i);
+        btn.textContent = `Nivel ${lvl.id}${isDone ? ' ✓' : ''}`;
+        container.appendChild(btn);
+      });
+    }
+
+    function loadSqlLevel(index) {
+      state.sqlLevelIndex = index;
+      state.sqlHintsRevealed = 0;
+      const lvl = SQL_LEVELS[index];
+      renderSqlTabs();
+
+      document.getElementById('sql-concept-badge').textContent = `Concepto: ${lvl.concept}`;
+      document.getElementById('sql-level-title').textContent = lvl.title;
+      document.getElementById('sql-level-desc').textContent = lvl.description;
+      renderHints('sql');
+      hideBox('sql-solution-confirm');
+      hideBox('sql-solution-box');
+      hideBox('sql-feedback');
+      hideBox('sql-next-btn');
+
+      const isDone = getActiveProfile().sql.includes(lvl.id);
+      document.getElementById('sql-done-badge').classList.toggle('hidden', !isDone);
+
+      const saved = getActiveProfile().code[`sql_${lvl.id}`];
+      document.getElementById('sql-editor').value = saved !== undefined ? saved : lvl.starterCode;
+
+      // Snippets del nivel
+      const snipContainer = document.getElementById('sql-snippets');
+      snipContainer.innerHTML = '';
+      lvl.snippets.forEach(sn => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'cq-snippet';
+        b.textContent = sn.trim();
+        b.onclick = () => insertSnippet('sql-editor', sn);
+        snipContainer.appendChild(b);
+      });
+
+      // Esquema de tablas
+      const schemaBox = document.getElementById('sql-schema-container');
+      schemaBox.innerHTML = '';
+      lvl.tables.forEach(tName => {
+        const t = SQL_SCHEMAS[tName];
+        const card = document.createElement('div');
+        card.className = 'rounded-xl overflow-hidden border-2';
+        card.style.borderColor = 'var(--border-strong)';
+        const rows = t.columns.map(c => `
+          <div class="flex justify-between px-3 py-2 border-t text-sm font-mono" style="border-color: var(--border-subtle);">
+            <span class="font-bold">${escapeHtml(c.name)}</span>
+            <span class="cq-muted">${escapeHtml(c.type)}</span>
+          </div>
+        `).join('');
+        card.innerHTML = `
+          <div class="px-3 py-2 font-mono font-extrabold text-base cq-elevated" style="color: var(--sql-accent);">
+            Tabla: ${escapeHtml(t.table)}
+          </div>
+          ${rows}
+        `;
+        schemaBox.appendChild(card);
+      });
+
+      document.getElementById('sql-row-count').textContent = 'Esperando consulta...';
+      document.getElementById('sql-results-container').innerHTML = 'Ejecutá una consulta para ver los registros aquí.';
+    }
+
+    function resetSqlLevel() {
+      const lvl = SQL_LEVELS[state.sqlLevelIndex];
+      document.getElementById('sql-editor').value = lvl.starterCode;
+      saveCurrentEditorCode('sql');
+      hideBox('sql-feedback');
+      hideBox('sql-next-btn');
+    }
+
+    function renderSqlTable(res) {
+      const box = document.getElementById('sql-results-container');
+      const countEl = document.getElementById('sql-row-count');
+      if (!res || res.length === 0) {
+        countEl.textContent = '0 filas devueltas';
+        box.innerHTML = '<p class="p-3 font-bold">La consulta no devolvió ninguna fila.</p>';
+        return;
+      }
+      const { columns, values } = res[0];
+      countEl.textContent = `${values.length} fila${values.length === 1 ? '' : 's'}`;
+      const ths = columns.map(c => `<th>${escapeHtml(c)}</th>`).join('');
+      const trs = values.map(row => `<tr>${row.map(v => `<td>${escapeHtml(v === null ? 'NULL' : v)}</td>`).join('')}</tr>`).join('');
+      box.innerHTML = `<table class="sql-table"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
+    }
+
+    function validateSqlResults(userRes, expectedRes, ignoreColumnNames) {
+      if (!userRes || userRes.length === 0) {
+        return { ok: false, reason: 'Tu consulta no devolvió ninguna fila.' };
+      }
+      const u = userRes[0];
+      const e = expectedRes[0];
+
+      if (u.columns.length !== e.columns.length) {
+        return { ok: false, reason: `Se esperaban ${e.columns.length} columna(s), pero tu consulta devolvió ${u.columns.length}.` };
+      }
+      if (!ignoreColumnNames) {
+        for (let i = 0; i < e.columns.length; i++) {
+          if (u.columns[i].toLowerCase() !== e.columns[i].toLowerCase()) {
+            return { ok: false, reason: `Revisá las columnas seleccionadas: se esperaba "${e.columns[i]}".` };
+          }
+        }
+      }
+      if (u.values.length !== e.values.length) {
+        return { ok: false, reason: `Se esperaban ${e.values.length} fila(s), pero tu consulta devolvió ${u.values.length}.` };
+      }
+      for (let r = 0; r < e.values.length; r++) {
+        for (let c = 0; c < e.values[r].length; c++) {
+          if (String(u.values[r][c]) !== String(e.values[r][c])) {
+            return { ok: false, reason: 'Los valores o el orden de las filas no coinciden con lo pedido. Revisá el filtro o el ORDER BY.' };
+          }
+        }
+      }
+      return { ok: true };
+    }
+
+    function runSqlQuery() {
+      if (!state.SQL) return;
+      const lvl = SQL_LEVELS[state.sqlLevelIndex];
+      const query = document.getElementById('sql-editor').value.trim();
+      hideBox('sql-next-btn');
+
+      if (!query) {
+        showFeedback('sql', 'Escribí una consulta SQL antes de ejecutar.', 'info');
+        return;
+      }
+
+      const db = new state.SQL.Database();
+      try {
+        db.run(SQL_BASE_SETUP);
+        const userRes = db.exec(query);
+        renderSqlTable(userRes);
+
+        const refDb = new state.SQL.Database();
+        refDb.run(SQL_BASE_SETUP);
+        const expectedRes = refDb.exec(lvl.solution);
+        refDb.close();
+
+        const check = validateSqlResults(userRes, expectedRes, lvl.ignoreColumnNames);
+        if (check.ok) {
+          markCompleted('sql', lvl.id);
+          document.getElementById('sql-done-badge').classList.remove('hidden');
+          showFeedback('sql', `🏆 ¡Correcto! Completaste ${lvl.title}.`, 'success');
+          if (state.sqlLevelIndex < SQL_LEVELS.length - 1) {
+            document.getElementById('sql-next-btn').classList.remove('hidden');
+          }
+        } else {
+          showFeedback('sql', `⚠️ Casi listo: ${check.reason}`, 'info');
+        }
+      } catch (err) {
+        document.getElementById('sql-row-count').textContent = 'Error SQL';
+        document.getElementById('sql-results-container').innerHTML = `<p class="p-3 font-mono font-bold" style="color: var(--err-border);">${escapeHtml(err.message)}</p>`;
+        showFeedback('sql', `❌ Error de sintaxis SQL:\n${err.message}`, 'error');
+      } finally {
+        db.close();
+      }
+    }
+
+    // =========================================================================
+    // 7. INICIALIZACIÓN
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      if (state.data.activeUser) navigateTo('hub');
+      else navigateTo('login');
+    });
+  </script>
+</body>
+</html>
